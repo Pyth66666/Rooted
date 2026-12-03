@@ -1,21 +1,4 @@
-export interface Ingredient {
-  name: string;
-  category: "HYDRATING" | "CONDITIONING" | "CLEANSING" | "BOTANICAL" | "FRAGRANCE" | "PRESERVATIVE";
-  description: string;
-  detail: string;
-}
-
-export interface ProductResult {
-  name: string;
-  brand: string;
-  category: string;
-  summary: string;
-  bestFor: string[];
-  consider: string[];
-  ingredients: Ingredient[];
-  ingredientsRaw?: string;
-  lowConfidence?: boolean;
-}
+import type { ProductResult } from "./types";
 
 export const MOCK_PRODUCT: ProductResult = {
   name: "Hydrating Shampoo",

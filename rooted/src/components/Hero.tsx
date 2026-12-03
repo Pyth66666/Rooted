@@ -7,7 +7,7 @@ export default function Hero() {
         <div className="grid min-h-[calc(100vh-5rem)] items-center gap-12 lg:grid-cols-2 lg:gap-8">
           <div className="flex flex-col justify-center py-16 lg:py-0">
             <p className="animate-fade-up mb-6 text-xs font-medium uppercase tracking-[0.25em] text-earth">
-              Hair Care Reimagined
+              Ingredient guide · Malaysia
             </p>
             <h1 className="animate-fade-up animate-delay-100 font-serif text-5xl font-semibold leading-[1.1] tracking-tight text-charcoal sm:text-6xl lg:text-7xl">
               Do you actually know{" "}
@@ -29,7 +29,7 @@ export default function Hero() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
               </a>
-              <span className="text-center text-xs text-muted/70 sm:text-left">
+              <span className="text-center text-xs text-muted sm:text-left">
                 No account required
               </span>
             </div>
@@ -48,8 +48,6 @@ export default function Hero() {
                   className="h-full w-full object-cover"
                 />
               </div>
-              <div className="absolute -bottom-4 -right-4 h-24 w-24 rounded-full bg-sage/5 lg:-bottom-6 lg:-right-6 lg:h-32 lg:w-32" />
-              <div className="absolute -top-4 -left-4 h-16 w-16 rounded-full bg-earth/5 lg:-top-6 lg:-left-6 lg:h-20 lg:w-20" />
             </div>
           </div>
         </div>

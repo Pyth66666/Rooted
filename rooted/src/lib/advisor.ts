@@ -3,6 +3,14 @@ import catalogue from "../data/shampoos.my.json" with { type: "json" };
 export const CATALOGUE_VERSION = catalogue.version;
 export const ADVISOR_VERSION = `rules-2/${CATALOGUE_VERSION}`;
 export const SHAMPOOS = catalogue.products;
+export const CATALOGUE_COUNT = SHAMPOOS.length;
+// Latest price observation across listings, shown as e.g. "23 Sep 2026".
+const latestObserved = SHAMPOOS.map((p) => p.listing.observedAt).sort().at(-1) ?? "";
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+// Formatted by hand: Intl output differs between Node and the Workers runtime ("Sep" vs "Sept").
+export const CATALOGUE_CHECKED = latestObserved
+  ? `${Number(latestObserved.slice(8, 10))} ${MONTHS[Number(latestObserved.slice(5, 7)) - 1]} ${latestObserved.slice(0, 4)}`
+  : "";
 export type AdvisorAnswers = {
   texture: string; thickness: string; scalp: string; concerns: string[];
   treatments: string[]; routine: string; lifestyle: string[];

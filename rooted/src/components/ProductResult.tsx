@@ -176,7 +176,7 @@ export default function ProductResult({ product }: Props) {
           </div>
         </div>
 
-        <p className="mt-8 text-center text-xs text-muted/60 leading-relaxed">
+        <p className="mt-8 text-center text-xs text-muted leading-relaxed">
           Ingredient information is provided for educational purposes and does
           not replace professional medical advice.
         </p>

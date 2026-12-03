@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
-import type { ProductResult } from "@/lib/mock-data";
+import type { ProductResult } from "@/lib/types";
 
 interface Props {
   onResult: (product: ProductResult, previewUrl: string) => void;
@@ -179,7 +179,7 @@ export default function ProductScanner({ onResult }: Props) {
             <p className="mt-1 text-sm text-muted">
               or <label htmlFor="product-photo" className="cursor-pointer underline decoration-sage/30 underline-offset-2 focus-within:outline-2">choose a photo</label>
             </p>
-            <p className="mt-4 text-xs text-muted/60">
+            <p className="mt-4 text-xs text-muted">
               JPG, PNG up to 10MB
             </p>
           </div>

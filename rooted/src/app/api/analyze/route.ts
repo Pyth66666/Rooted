@@ -57,7 +57,30 @@ const responseSchema = {
   ],
 };
 
+type Limiter = { limit(options: { key: string }): Promise<{ success: boolean }> };
+
+// Returns false when the visitor is over the scanner limit. Outside Cloudflare
+// (tests, plain `next start`) there is no binding, so requests are allowed.
+async function withinScanLimit(request: Request): Promise<boolean> {
+  try {
+    const { getCloudflareContext } = await import("@opennextjs/cloudflare");
+    const { env } = await getCloudflareContext({ async: true });
+    const limiter = (env as unknown as { SCAN_LIMITER?: Limiter }).SCAN_LIMITER;
+    if (!limiter) return true;
+    const key = request.headers.get("cf-connecting-ip") || "unknown";
+    return (await limiter.limit({ key })).success;
+  } catch {
+    return true;
+  }
+}
+
 export async function POST(request: Request) {
+  if (!(await withinScanLimit(request))) {
+    return Response.json(
+      { error: "You have scanned several photos in a short time. Please wait a minute and try again." },
+      { status: 429 }
+    );
+  }
   const apiKey = process.env.NVIDIA_API_KEY;
   if (!apiKey) {
     return Response.json(
