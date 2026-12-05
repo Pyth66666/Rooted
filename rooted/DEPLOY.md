@@ -22,7 +22,7 @@ ROOTED runs as one Cloudflare Worker built with the OpenNext adapter. Supabase s
 
 3. For email sign-in, put `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in `.env.local` **before building**. Next.js bakes `NEXT_PUBLIC_*` values into the page at build time, so they cannot be set as Worker secrets. Without them the advisor still works and account saving stays hidden.
 
-4. Apply the Supabase migrations in `supabase/migrations/` and the seed in `supabase/seed_shampoos.sql` (Supabase dashboard → SQL editor). They have not been run against a hosted database yet.
+4. Apply the Supabase migrations in `supabase/migrations/` and the seed in `supabase/seed_shampoos.sql` (Supabase dashboard → SQL editor). They have not been run against a hosted database yet. Regenerate the seed with `node scripts/catalogue-seed.mjs` after a catalogue rebuild.
 
 ## Deploy
 
@@ -51,7 +51,7 @@ The per-minute limit stops bursts, not a slow steady drain. A daily per-visitor 
 ## Backups and restore
 
 - **Code:** git. Roll back a bad deploy with `npx wrangler rollback`.
-- **Catalogue:** `src/data/shampoos.my.json` is the source of truth; `node scripts/catalogue-seed.mjs` regenerates the database seed from it.
+- **Catalogue:** `src/data/shampoos.my.json` is generated from the retailer snapshots in `data-src/` by `node scripts/build-catalogue.mjs`. Do not hand-edit it; rebuild, review the diff, then run `node scripts/catalogue-seed.mjs` for the database seed.
 - **Saved profiles (Supabase):** the free plan has no point-in-time restore. Export the `advisor_profiles` table regularly (dashboard or `pg_dump`) until you move to a paid plan.
 
 ## Scaling

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ProductResult } from "@/lib/types";
 import IngredientCard from "./IngredientCard";
 
@@ -16,6 +16,16 @@ export default function ProductResult({ product }: Props) {
   const [editing, setEditing] = useState(false);
   const [ingredientsCorrected, setIngredientsCorrected] = useState(false);
   const [draft, setDraft] = useState(product.ingredientsRaw ?? "");
+
+  // Keep the latest scan (with any corrections) for the scan check in the shampoo advisor.
+  useEffect(() => {
+    try {
+      if (identity.category && !/shampoo/i.test(identity.category)) { localStorage.removeItem("rooted_scan_product"); return; }
+      const list = ingredientsCorrected ? ingredients.map((i) => i.name).join(", ") : product.ingredientsRaw || ingredients.map((i) => i.name).join(", ");
+      const notes = ingredientsCorrected || identityChanged ? "" : [product.summary, ...product.bestFor].join(" ");
+      localStorage.setItem("rooted_scan_product", JSON.stringify({ name: identity.name || "Your shampoo", brand: identity.brand, ingredients: list, notes }));
+    } catch { /* storage unavailable */ }
+  }, [identity, ingredients, ingredientsCorrected]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const dirty =
     draft.trim() !== (product.ingredientsRaw ?? "").trim();
@@ -47,7 +57,6 @@ export default function ProductResult({ product }: Props) {
     if (!corrected.name || !corrected.brand) return;
     setIdentity(corrected);
     setEditingIdentity(false);
-    try { localStorage.setItem("rooted_last_scanned", corrected.category === "Shampoo" ? corrected.name : ""); } catch { /* storage unavailable */ }
   };
 
   return (
@@ -58,16 +67,16 @@ export default function ProductResult({ product }: Props) {
             Your product
           </p>
           <h2 className="font-serif text-4xl font-medium text-charcoal sm:text-5xl">
-            {identity.name}
+            {identity.name || "Name not on this side of the label"}
           </h2>
           <div className="mt-4 flex flex-wrap gap-6 text-sm text-muted">
             <div>
               <span className="text-xs uppercase tracking-wider text-earth">Brand</span>
-              <p className="mt-0.5 font-medium text-charcoal">{identity.brand}</p>
+              <p className="mt-0.5 font-medium text-charcoal">{identity.brand || "Not shown"}</p>
             </div>
             <div>
               <span className="text-xs uppercase tracking-wider text-earth">Category</span>
-              <p className="mt-0.5 font-medium text-charcoal">{identity.category}</p>
+              <p className="mt-0.5 font-medium text-charcoal">{identity.category || "Not shown"}</p>
             </div>
           </div>
           <button type="button" onClick={() => { setIdentityDraft(identity); setEditingIdentity(true); }} className="mt-4 text-sm text-sage underline underline-offset-4">Correct product identification</button>

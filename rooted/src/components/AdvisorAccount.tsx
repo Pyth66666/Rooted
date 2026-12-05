@@ -2,7 +2,7 @@
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { useEffect, useState } from "react";
-import type { AdvisorAnswers } from "@/lib/advisor";
+import type { AdvisorAnswers } from "@/lib/questions";
 
 type Saved = { id: string; created_at: string; answers: AdvisorAnswers; version: string; recommendations: { name: string }[] };
 function browserAuth(): SupabaseClient | null {

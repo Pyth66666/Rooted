@@ -1,0 +1,5 @@
+﻿node_modules/
+preview/
+*.base.pptx
+*.ids.pptx
+~$*.pptx

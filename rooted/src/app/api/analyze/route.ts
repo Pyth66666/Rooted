@@ -1,3 +1,5 @@
+// knownText: the model sometimes writes "Not visible in photo" instead of leaving a field empty.
+import { knownText } from "../../../lib/pending-scan.ts";
 import type { ProductResult } from "@/lib/types";
 
 export const maxDuration = 120;
@@ -12,9 +14,10 @@ const CATEGORIES = [
 ] as const;
 type Category = (typeof CATEGORIES)[number];
 
+
 const PROMPT = `You are a haircare product analyst. Analyze the hair product label in this photo.
 
-1. Read the product name, brand, and category (e.g. Shampoo, Conditioner, Hair Oil, Serum, Mask).
+1. Read the product name, brand, and category (e.g. Shampoo, Conditioner, Hair Oil, Serum, Mask). Often only the ingredient side of the bottle is photographed: if the name or brand is not printed in the photo, return an empty string for it. Never write a placeholder such as "Not visible" or "Unknown".
 2. Write out the ingredient list into ingredientsText, in the order printed, separated by commas. Ingredient print is usually tiny and a little blurry; that is expected, so read it closely and give your best reading of every ingredient rather than leaving the list empty. Small print often confuses similar letters (l/I/1, rn/m, cl/d, O/0), so check each name against real INCI ingredient names. Put [unclear] only in place of a single word you cannot make out at all. Do not add ingredients that are not printed. Leave ingredientsText empty only if no ingredient list is in the photo, and say so in the summary.
 3. For each ingredient in ingredientsText (skip [unclear] ones), categorize it and explain what it does for hair in simple, honest language. Never make medical claims. Use hedged language ("may help", "commonly used").
 4. Write a short summary of what the product appears designed for, list who it may be best for, and anything worth considering/caution.
@@ -193,7 +196,9 @@ export async function POST(request: Request) {
     return Response.json({ error: "Unexpected AI output." }, { status: 502 });
   }
 
-  if (!parsed || typeof parsed !== "object" || !parsed.name || !Array.isArray(parsed.ingredients)) {
+  // A photo of just the ingredient side has no name, which is fine: the ingredients are what matter.
+  if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.ingredients)
+    || (!knownText(parsed.name) && parsed.ingredients.length === 0 && !knownText((parsed as { ingredientsText?: unknown }).ingredientsText))) {
     return Response.json(
       { error: "Could not find a product label in the photo." },
       { status: 422 }
@@ -202,9 +207,9 @@ export async function POST(request: Request) {
 
   const transcript = (parsed as { ingredientsText?: unknown }).ingredientsText;
   const result: ProductResult = {
-    name: String(parsed.name).slice(0, 200),
-    brand: String(parsed.brand ?? "Unknown").slice(0, 100),
-    category: String(parsed.category ?? "Hair Product").slice(0, 100),
+    name: knownText(parsed.name).slice(0, 200),
+    brand: knownText(parsed.brand).slice(0, 100),
+    category: knownText(parsed.category).slice(0, 100),
     summary: String(parsed.summary ?? "").slice(0, 3000),
     bestFor: (Array.isArray(parsed.bestFor) ? parsed.bestFor : []).slice(0, 8).map((s) => String(s).slice(0, 300)),
     consider: (Array.isArray(parsed.consider) ? parsed.consider : []).slice(0, 8).map((s) => String(s).slice(0, 300)),

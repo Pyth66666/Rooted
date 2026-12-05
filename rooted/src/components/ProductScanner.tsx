@@ -1,83 +1,54 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { track } from "@/lib/analytics";
 import type { ProductResult } from "@/lib/types";
 import { prepareLabelImage } from "@/lib/label-image";
+import { startScan } from "@/lib/pending-scan";
 import LabelSideExample from "./LabelSideExample";
 
-interface Props {
-  onResult: (product: ProductResult, previewUrl: string) => void;
+// Reads the label in the background and goes straight to the 15 questions, so the shopper
+// answers while the photo is read instead of waiting on a loading screen.
+async function readLabel(file: File): Promise<ProductResult> {
+  const body = new FormData();
+  try {
+    // Upright, full-resolution photo so small print keeps every pixel.
+    const prepared = await prepareLabelImage(file);
+    body.append("image", new File([prepared], "label.jpg", { type: "image/jpeg" }));
+  } catch {
+    body.append("image", file); // older browsers: send the original photo
+  }
+  const res = await fetch("/api/analyze", { method: "POST", body, signal: AbortSignal.timeout(115000) });
+  const product = await res.json().catch(() => null);
+  if (!res.ok || !product) throw new Error(product?.error || "Something went wrong.");
+  return product as ProductResult;
 }
 
-export default function ProductScanner({ onResult }: Props) {
+export default function ProductScanner() {
+  const router = useRouter();
   const [isDragging, setIsDragging] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
-  const [analysisStep, setAnalysisStep] = useState("");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [error, setError] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleFile = useCallback(
-    async (file: File) => {
+    (file: File) => {
       if (!["image/jpeg", "image/png"].includes(file.type) || file.size > 10 * 1024 * 1024) {
         setError("Choose a JPG or PNG image under 10 MB.");
         return;
       }
       track("upload_started");
-
       const url = URL.createObjectURL(file);
       setPreviewUrl(url);
       setError("");
       setIsAnalyzing(true);
       track("upload_completed");
-
-      const steps = [
-        "Preparing the photo...",
-        "Reading the small print...",
-        "Checking each ingredient...",
-        "Almost done...",
-      ];
-      let idx = 0;
-      const timer = setInterval(() => {
-        idx++;
-        setAnalysisStep(steps[idx % steps.length]);
-      }, 1200);
-
-      try {
-        const body = new FormData();
-        try {
-          // Upright, full-resolution photo so small print keeps every pixel.
-          const prepared = await prepareLabelImage(file);
-          body.append("image", new File([prepared], "label.jpg", { type: "image/jpeg" }));
-        } catch {
-          body.append("image", file); // older browsers: send the original photo
-        }
-        const res = await fetch("/api/analyze", { method: "POST", body, signal: AbortSignal.timeout(115000) });
-        const product = await res.json();
-        if (!res.ok) {
-          throw new Error(product?.error || "Something went wrong.");
-        }
-        clearInterval(timer);
-        try {
-          localStorage.setItem("rooted_last_scanned", /shampoo/i.test(product.category ?? "") ? product.name ?? "" : "");
-        } catch {
-          /* ignore */
-        }
-        onResult(product as ProductResult, url);
-      } catch (err) {
-        clearInterval(timer);
-        setError(
-          err instanceof Error
-            ? err.message
-            : "Could not analyze that photo. Try another one."
-        );
-        setIsAnalyzing(false);
-        setPreviewUrl(null);
-        URL.revokeObjectURL(url);
-      }
+      startScan(readLabel(file), url);
+      router.push("/shampoo-advisor?check=scan");
     },
-    [onResult]
+    [router]
   );
 
   const onDrop = useCallback(
@@ -112,9 +83,7 @@ export default function ProductScanner({ onResult }: Props) {
         <h3 className="font-serif text-2xl font-medium text-charcoal sm:text-3xl">
           Looking closely at your product…
         </h3>
-        <p className="mt-3 animate-pulse text-sm text-muted">
-          {analysisStep || "Reading the label..."}
-        </p>
+        <p className="mt-3 animate-pulse text-sm text-muted">Opening the questions while we read the label…</p>
         <div className="mt-8 flex gap-1">
           {[0, 1, 2].map((i) => (
             <span

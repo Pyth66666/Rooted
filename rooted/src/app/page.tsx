@@ -8,7 +8,8 @@ import Hero from "@/components/Hero";
 import CuriositySection from "@/components/CuriositySection";
 import ProductScanner from "@/components/ProductScanner";
 import ProductResultView from "@/components/ProductResult";
-import { CATALOGUE_COUNT } from "@/lib/advisor";
+import { CATALOGUE_COUNT, CATALOGUE_RETAILER } from "@/lib/catalogue-meta";
+import { getPendingScan, lastScanResult } from "@/lib/pending-scan";
 import HowItWorks from "@/components/HowItWorks";
 import About from "@/components/About";
 import Footer from "@/components/Footer";
@@ -21,14 +22,17 @@ export default function Home() {
 
   useEffect(() => {
     track("page_view");
+    // ?view=scan: the ingredient breakdown of the label read during the scan check.
+    if (new URLSearchParams(location.search).get("view") !== "scan") return;
+    const product = lastScanResult();
+    if (!product) return;
+    const timer = setTimeout(() => {
+      setResult(product);
+      setPreviewUrl(getPendingScan()?.previewUrl ?? "");
+      track("analysis_viewed");
+    }, 0);
+    return () => clearTimeout(timer);
   }, []);
-
-  const handleResult = (product: ProductResult, url: string) => {
-    setResult(product);
-    setPreviewUrl(url);
-    track("analysis_viewed");
-    setTimeout(() => document.getElementById("result")?.scrollIntoView({ behavior: "smooth" }), 100);
-  };
 
   const reset = () => {
     setResult(null);
@@ -44,8 +48,8 @@ export default function Home() {
         <>
           <Hero />
           <CuriositySection />
-          <section className="bg-[#DFE7D9] py-20" id="advisor"><div className="mx-auto grid max-w-6xl items-center gap-10 px-6 md:grid-cols-2"><div><p className="text-xs font-semibold uppercase tracking-[.25em] text-earth">The shampoo advisor</p><h2 className="mt-4 font-serif text-5xl leading-none text-forest">Too many shampoos. <em>Not enough clarity.</em></h2><p className="mt-6 max-w-lg text-base leading-relaxed text-charcoal/75">Explore how your hair, scalp, lifestyle and budget can guide a shampoo choice. Free, with no account required.</p><p className="mt-4 text-sm text-earth">{CATALOGUE_COUNT} shampoos listed in Malaysia, with ingredient sources and dated prices.</p><Link href="/shampoo-advisor" className="mt-8 inline-flex rounded-full bg-forest px-8 py-4 text-sm font-semibold text-ivory hover:bg-sage">Find My Shampoo →</Link></div><div className="rounded-[2rem] border border-forest/15 bg-ivory/70 p-8"><p className="font-serif text-4xl leading-tight text-forest">Every suggestion shows its source.</p><p className="mt-5 text-sm leading-relaxed text-muted">From everyday care to fragrance-free options. Understand why a shampoo appears, compare its ingredients, then check the retailer’s latest offer.</p><Link href="/catalogue" className="mt-6 inline-block text-sm font-semibold text-forest underline underline-offset-4">Browse all {CATALOGUE_COUNT} shampoos ↗</Link></div></div></section>
-          <ProductScanner onResult={handleResult} />
+          <section className="bg-[#DFE7D9] py-20" id="advisor"><div className="mx-auto grid max-w-6xl items-center gap-10 px-6 md:grid-cols-2"><div><p className="text-xs font-semibold uppercase tracking-[.25em] text-earth">The shampoo advisor</p><h2 className="mt-4 font-serif text-5xl leading-none text-forest">Too many shampoos. <em>Not enough clarity.</em></h2><p className="mt-6 max-w-lg text-base leading-relaxed text-charcoal/75">Explore how your hair, scalp, lifestyle and budget can guide a shampoo choice. Free, with no account required.</p><p className="mt-4 text-sm text-earth">{CATALOGUE_COUNT} shampoos from {CATALOGUE_RETAILER}, with full ingredient lists and dated prices.</p><Link href="/shampoo-advisor" className="mt-8 inline-flex rounded-full bg-forest px-8 py-4 text-sm font-semibold text-ivory hover:bg-sage">Find My Shampoo →</Link></div><div className="rounded-[2rem] border border-forest/15 bg-ivory/70 p-8"><p className="font-serif text-4xl leading-tight text-forest">Every suggestion shows its source.</p><p className="mt-5 text-sm leading-relaxed text-muted">From everyday care to fragrance-free options. Understand why a shampoo appears, compare its ingredients, then check the retailer’s latest offer.</p><Link href="/catalogue" className="mt-6 inline-block text-sm font-semibold text-forest underline underline-offset-4">Browse all {CATALOGUE_COUNT} shampoos ↗</Link></div></div></section>
+          <ProductScanner />
         </>
       )}
 
@@ -76,7 +80,7 @@ export default function Home() {
           )}
 
           <div id="result"><ProductResultView key={result.name} product={result} /></div>
-          <div className="bg-cream py-10 text-center"><p className="mx-auto max-w-xl px-6 text-sm text-muted">Ingredient education describes a product label. The advisor uses your own answers to explore shampoo matches.</p><Link href="/shampoo-advisor" className="mt-5 inline-flex rounded-full bg-forest px-7 py-3 text-sm text-ivory">Explore the shampoo advisor →</Link></div>
+          <div className="bg-[#DFE7D9] py-12 text-center"><p className="text-xs font-semibold uppercase tracking-[.25em] text-earth">Scan check</p><h2 className="mt-3 font-serif text-4xl text-forest">Does it suit your hair?</h2><p className="mx-auto mt-3 max-w-xl px-6 text-sm text-muted">Answer 15 quick questions and get a match score for this shampoo. If it isn&apos;t a good fit, we&apos;ll suggest better ones.</p><div className="mt-6 flex flex-wrap justify-center gap-3"><Link href="/shampoo-advisor?check=scan" className="inline-flex rounded-full bg-forest px-7 py-3 text-sm font-semibold text-ivory hover:bg-sage">Check my match →</Link><Link href="/shampoo-advisor" className="inline-flex rounded-full border border-forest px-7 py-3 text-sm text-forest">Or browse the shampoo advisor</Link></div></div>
         </div>
       )}
 
