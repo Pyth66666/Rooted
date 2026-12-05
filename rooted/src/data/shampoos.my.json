@@ -1,5 +1,5 @@
 {
-  "version": "my-2026-09-23-v1",
+  "version": "my-2026-12-04-v2",
   "products": [
     {
       "id": "dove-intense-repair",
@@ -334,6 +334,382 @@
         "regularPrice": 39.9,
         "currency": "MYR",
         "observedAt": "2026-09-23",
+        "stock": "unknown",
+        "affiliate": false
+      }
+    },
+    {
+      "id": "bad-lab-no-fuss-oily",
+      "brand": "BAD LAB",
+      "name": "No Fuss Scalp Care Oily Hair Shampoo",
+      "size": "350 ml",
+      "market": "MY",
+      "tags": [
+        "oil",
+        "daily"
+      ],
+      "claim": "Marketed for oily hair, with a claimed 5x oil control; daily use recommended.",
+      "formulation": {
+        "id": "bad-lab-no-fuss-oily-20261204",
+        "ingredients": "Water (Aqua), Sodium Laureth Sulfate, Cocamidopropyl Betaine, Decyl Glucoside, Acrylates Copolymer, Dimethiconol, Fragrance (Perfum), Propylene Glycol, Glycerin, PEG-7 Glyceryl Cocoate, Glycol Distearate, Sodium Cocoyl Alaninate, Menthol, PPG-20 Methyl Glucose Ether, PEG-14M, Fluidipur 8G (Hexylene Glycol, Capryloyl Glycine, Xylitylglucoside), Polyquaternium 10, Zinc PCA, Quartz (Rock Crystal), Amodimethicone, Dodecylbenzenesulfonate, Cocamide DEA, Laureth-10, Saccharide Isomerate, PEG-55 Stearate, Allantoin, Tetrasodium EDTA, Sodium Hydroxide, Citric Acid, Sodium Citrate, Methylchloroisothiazolinone, Methylisothiazolinone.",
+        "ingredientsComplete": true,
+        "fragrance": true,
+        "sourceUrl": "https://www.watsons.com.my/bad-lab-no-fuss-scalp-care-oily-hair-shampoo-350ml/p/BP_91180",
+        "sourceName": "Watsons Malaysia",
+        "reviewedAt": "2026-12-04",
+        "status": "source-reviewed",
+        "note": "Online ingredient snapshot; compare with the bottle before use."
+      },
+      "listing": {
+        "id": "BP_91180",
+        "retailer": "Watsons Malaysia",
+        "url": "https://www.watsons.com.my/bad-lab-no-fuss-scalp-care-oily-hair-shampoo-350ml/p/BP_91180",
+        "price": 19.12,
+        "regularPrice": 23.9,
+        "currency": "MYR",
+        "observedAt": "2026-12-04",
+        "stock": "unknown",
+        "affiliate": false
+      }
+    },
+    {
+      "id": "head-shoulders-72h-oil-control",
+      "brand": "Head & Shoulders",
+      "name": "Plus 72H Oil Control Shampoo",
+      "size": "300 g",
+      "market": "MY",
+      "tags": [
+        "oil",
+        "flakes"
+      ],
+      "claim": "Marketed for oily, dandruff-prone scalps, with 1.7% salicylic acid and piroctone olamine.",
+      "formulation": {
+        "id": "head-shoulders-72h-oil-control-20261204",
+        "ingredients": "Water, Sodium Lauryl Sulfate, Sodium Laureth Sulfate, Cocamidopropyl Betaine, Salicylic Acid, Sodium Chloride, Fragrance, Citric Acid, Sodium Xylenesulfonate, Piroctone Olamine, Guar Hydroxypropyltrimonium Chloride, Sodium Hydroxide, Menthol, Sodium Benzoate, Tetrasodium EDTA, Butylene Glycol, Alaria Esculenta Extract, CI 42090.",
+        "ingredientsComplete": true,
+        "fragrance": true,
+        "sourceUrl": "https://www.watsons.com.my/head-shoulders-plus-72h-oil-control-shampoo-300g/p/BP_1035446",
+        "sourceName": "Watsons Malaysia",
+        "reviewedAt": "2026-12-04",
+        "status": "source-reviewed",
+        "note": "Online ingredient snapshot; compare with the bottle before use."
+      },
+      "listing": {
+        "id": "BP_1035446",
+        "retailer": "Watsons Malaysia",
+        "url": "https://www.watsons.com.my/head-shoulders-plus-72h-oil-control-shampoo-300g/p/BP_1035446",
+        "price": 18.68,
+        "regularPrice": 24.9,
+        "currency": "MYR",
+        "observedAt": "2026-12-04",
+        "stock": "unknown",
+        "affiliate": false
+      }
+    },
+    {
+      "id": "clear-men-oil-control",
+      "brand": "Clear Men",
+      "name": "Refreshing Oil Control Shampoo",
+      "size": "315 ml",
+      "market": "MY",
+      "tags": [
+        "oil",
+        "flakes"
+      ],
+      "claim": "Marketed for men's oily, dandruff-prone scalps; contains zinc pyrithione and menthol.",
+      "formulation": {
+        "id": "clear-men-oil-control-20261204",
+        "ingredients": "Water, Sodium Laureth Sulfate, Cocamidopropyl Betaine, Zinc Pyrithione, Dimethiconol, Perfume, Sodium Chloride, Dimethicone, Menthol, Phenoxyethanol, Carbomer, Sodium Salicylate, Sodium Hydroxide, Guar Hydroxypropyltrimonium Chloride, Citric Acid, Zinc Sulfate, TEA-Dodecylbenzenesulfonate, Sodium Benzoate, Helianthus Annuus (Sunflower) Seed Oil, Glycerin, TEA-Sulfate, Poloxamer 407, Laureth-23, Sodium Polynaphthalenesulfonate, Glycine, Niacinamide, PPG-9, Citrus Aurantifolia (Lime) Juice, CI 42090, CI 47005.",
+        "ingredientsComplete": true,
+        "fragrance": true,
+        "sourceUrl": "https://www.watsons.com.my/clear-men-refreshing-oil-control-shampoo-315ml/p/BP_1001366",
+        "sourceName": "Watsons Malaysia",
+        "reviewedAt": "2026-12-04",
+        "status": "source-reviewed",
+        "note": "Online ingredient snapshot; compare with the bottle before use."
+      },
+      "listing": {
+        "id": "BP_1001366",
+        "retailer": "Watsons Malaysia",
+        "url": "https://www.watsons.com.my/clear-men-refreshing-oil-control-shampoo-315ml/p/BP_1001366",
+        "price": 14.35,
+        "regularPrice": 20.5,
+        "currency": "MYR",
+        "observedAt": "2026-12-04",
+        "stock": "unknown",
+        "affiliate": false
+      }
+    },
+    {
+      "id": "selsun-blue-advanced-oil-control",
+      "brand": "Selsun Blue",
+      "name": "Advanced Oil Control Anti-Dandruff & Scalp Care Shampoo",
+      "size": "120 ml",
+      "market": "MY",
+      "tags": [
+        "flakes",
+        "oil"
+      ],
+      "claim": "Medicated anti-dandruff shampoo for oily, flaky scalps, with selenium sulfide and piroctone olamine.",
+      "formulation": {
+        "id": "selsun-blue-advanced-oil-control-20261204",
+        "ingredients": "Water, Glycerin, Ammonium Lauryl Sulfate, Ammonium Laureth Sulfate, Cocamidopropyl Betaine, Decyl Glucoside, Dimethicone, Disodium Laureth Sulfosuccinate, PEG-7 Caprylic/Capric Glycerides, Cocamide MEA, Triethanolamine, Sodium Cocoyl Alaninate, Selenium Disulphide, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Panthenol, Cetyl Alcohol, Cocamide DEA, Styrene/Acrylates Copolymer, Menthol, Sodium Chloride, Fragrance, Sodium Cocamidopropyl PG-Dimonium Chloride Phosphate, Etidronic Acid, Butylene Glycol, Piroctone Olamine, Guar Hydroxypropyltrimonium Chloride, Dimethiconol, Citric Acid, Phenoxyethanol, Polyquaternium-10, Rosmarinus Officinalis (Rosemary) Leaf Oil, Glycine, Honey Extract, Salicylic Acid, Amodimethicone, Pentylene Glycol, Amylopectin, Trehalose, Dextrin, Sodium Benzoate, Propylene Glycol, Opuntia Ficus-Indica Stem Extract, Xanthan Gum, Ceteareth-25, Ceteareth-7, Ethylhexylglycerin, C12-15 Pareth-3, Laureth-23, TEA-Dodecylbenzenesulfonate, 1,2-Hexanediol, Arginine, Urea, Hydroxyphenyl Propamidobenzoic Acid, Sorbitol, Hamamelis Virginiana (Witch Hazel) Leaf Extract, Tapioca Starch, Ornithine HCl, Sodium Lactate, Sodium Hyaluronate, Lysine HCl, Arginine HCl, Lactic Acid, Sodium Hydroxide, Ascorbyl Palmitate.",
+        "ingredientsComplete": true,
+        "fragrance": true,
+        "sourceUrl": "https://www.watsons.com.my/selsun-blue-advanced-oil-control-anti-dandruff-scalp-care-shampoo-120ml/p/BP_1003125",
+        "sourceName": "Watsons Malaysia",
+        "reviewedAt": "2026-12-04",
+        "status": "source-reviewed",
+        "note": "Medicated anti-dandruff shampoo; follow the label directions. Online ingredient snapshot; compare with the bottle before use."
+      },
+      "listing": {
+        "id": "BP_1003125",
+        "retailer": "Watsons Malaysia",
+        "url": "https://www.watsons.com.my/selsun-blue-advanced-oil-control-anti-dandruff-scalp-care-shampoo-120ml/p/BP_1003125",
+        "price": 28.05,
+        "regularPrice": 33.0,
+        "currency": "MYR",
+        "observedAt": "2026-12-04",
+        "stock": "unknown",
+        "affiliate": false
+      }
+    },
+    {
+      "id": "tresemme-keratin-smooth",
+      "brand": "TRESemmé",
+      "name": "Keratin Smooth Shampoo",
+      "size": "340 ml",
+      "market": "MY",
+      "tags": [
+        "frizz",
+        "colour"
+      ],
+      "claim": "Marketed for frizz control and smoothness; the listing says it is suitable for colour-treated hair.",
+      "formulation": {
+        "id": "tresemme-keratin-smooth-20261204",
+        "ingredients": "Water, Sodium Laureth Sulfate, Dimethiconol, Cocamidopropyl Betaine, Sodium Chloride, Perfume, Sodium Benzoate, Citric Acid, Carbomer, TEA-Dodecylbenzenesulfonate, Amodimethicone, Glycol Distearate, Guar Hydroxypropyltrimonium Chloride, PEG-45M, Cyclotetrasiloxane, Trideceth-10, Disodium EDTA, Cocamide MEA, Phenoxyethanol, Mica, Trideceth-12, Cetrimonium Chloride, Cyclopentasiloxane, Titanium Dioxide, Dimethyl Palmitamine, Glycerin, Acetic Acid, Silica, Hydrolyzed Keratin, Sodium Hydroxide, Argania Spinosa Kernel Oil, Butyrospermum Parkii (Shea) Butter, Simmondsia Chinensis (Jojoba) Seed Oil, Sclerocarya Birrea Seed Oil, Lysine HCl, Iodopropynyl Butylcarbamate, BHT, Potassium Sorbate.",
+        "ingredientsComplete": true,
+        "fragrance": true,
+        "sourceUrl": "https://www.watsons.com.my/tresemme-keratin-smooth-shampoo-340ml/p/BP_86438",
+        "sourceName": "Watsons Malaysia",
+        "reviewedAt": "2026-12-04",
+        "status": "source-reviewed",
+        "note": "The listing states the hydrolyzed keratin is from sheep wool. Online ingredient snapshot; compare with the bottle before use."
+      },
+      "listing": {
+        "id": "BP_86438",
+        "retailer": "Watsons Malaysia",
+        "url": "https://www.watsons.com.my/tresemme-keratin-smooth-shampoo-340ml/p/BP_86438",
+        "price": 21.5,
+        "regularPrice": 21.5,
+        "currency": "MYR",
+        "observedAt": "2026-12-04",
+        "stock": "unknown",
+        "affiliate": false
+      }
+    },
+    {
+      "id": "clear-itch-free",
+      "brand": "Clear",
+      "name": "Anti-Dandruff Itch Free Shampoo",
+      "size": "300 ml",
+      "market": "MY",
+      "tags": [
+        "flakes",
+        "comfort"
+      ],
+      "claim": "Marketed for dandruff and dandruff-associated itch; contains zinc pyrithione.",
+      "formulation": {
+        "id": "clear-itch-free-20261204",
+        "ingredients": "Water, Sodium Laureth Sulfate, Cocamidopropyl Betaine, Perfume, Zinc Pyrithione, Dimethiconol, Sodium Chloride, Dimethicone, Phenoxyethanol, Carbomer, Sodium Salicylate, Guar Hydroxypropyltrimonium Chloride, Citric Acid, Sodium Hydroxide, Glycerin, Zinc Sulfate, TEA-Dodecylbenzenesulfonate, Sodium Benzoate, TEA-Sulfate, Poloxamer 407, Laureth-23, Sodium Polynaphthalenesulfonate, Helianthus Annuus (Sunflower) Seed Oil, Niacinamide, Glycine, Pyrus Malus (Apple) Fruit Extract, Vinegar, Camellia Sinensis Leaf Extract, Ascorbic Acid, CI 15985, CI 47005.",
+        "ingredientsComplete": true,
+        "fragrance": true,
+        "sourceUrl": "https://www.watsons.com.my/clear-anti-dandruff-itch-free-shampoo-300ml/p/BP_30802",
+        "sourceName": "Watsons Malaysia",
+        "reviewedAt": "2026-12-04",
+        "status": "source-reviewed",
+        "note": "Online ingredient snapshot; compare with the bottle before use."
+      },
+      "listing": {
+        "id": "BP_30802",
+        "retailer": "Watsons Malaysia",
+        "url": "https://www.watsons.com.my/clear-anti-dandruff-itch-free-shampoo-300ml/p/BP_30802",
+        "price": 13.46,
+        "regularPrice": 19.5,
+        "currency": "MYR",
+        "observedAt": "2026-12-04",
+        "stock": "unknown",
+        "affiliate": false
+      }
+    },
+    {
+      "id": "suu-balm-anti-dandruff",
+      "brand": "Suu Balm",
+      "name": "Gentle Moisturising Anti Dandruff Shampoo",
+      "size": "230 ml",
+      "market": "MY",
+      "tags": [
+        "flakes",
+        "comfort"
+      ],
+      "claim": "Dermatologist-formulated anti-dandruff shampoo for itchy, sensitive scalps; the listing says it is free from sulfate, silicone and fragrance.",
+      "formulation": {
+        "id": "suu-balm-anti-dandruff-20261204",
+        "ingredients": "Water, Sodium Lauroyl Methyl Isethionate, Sodium Methyl Cocoyl Taurate, Butylene Glycol, Capryloyl Glycine, Xylitylglucoside, Glycol Stearate, 1,2-Hexanediol, Caprylyl Glycol, Tropolone, Menthol, Acrylates/C10-30 Alkyl Acrylate Crosspolymer, Panthenol, Hydroxyacetophenone, Piroctone Olamine, Arginine, Polyquaternium-10, Climbazole, Disodium EDTA.",
+        "ingredientsComplete": true,
+        "fragrance": false,
+        "sourceUrl": "https://www.watsons.com.my/suu-balm-gentle-moisturising-anti-dandruff-shampoo-230ml/p/BP_14812",
+        "sourceName": "Watsons Malaysia",
+        "reviewedAt": "2026-12-04",
+        "status": "source-reviewed",
+        "note": "Contains menthol for a cooling feel. Online ingredient snapshot; compare with the bottle before use."
+      },
+      "listing": {
+        "id": "BP_14812",
+        "retailer": "Watsons Malaysia",
+        "url": "https://www.watsons.com.my/suu-balm-gentle-moisturising-anti-dandruff-shampoo-230ml/p/BP_14812",
+        "price": 73.08,
+        "regularPrice": 84.0,
+        "currency": "MYR",
+        "observedAt": "2026-12-04",
+        "stock": "unknown",
+        "affiliate": false
+      }
+    },
+    {
+      "id": "watsons-scalptech-soothing",
+      "brand": "Hair System by Watsons",
+      "name": "ScalpTECH Dermo Soothing Shampoo for Sensitive Scalp",
+      "size": "500 ml",
+      "market": "MY",
+      "tags": [
+        "comfort"
+      ],
+      "claim": "Marketed to soothe irritated, sensitive scalps and add hydration.",
+      "formulation": {
+        "id": "watsons-scalptech-soothing-20261204",
+        "ingredients": "Aqua (Water), Sodium C14-16 Olefin Sulfonate, Cocamidopropyl Betaine, Sodium Chloride, Phenoxyethanol, Sodium Benzoate, Cocamide Methyl MEA, PEG-250 Distearate, Citric Acid, Allantoin, Mentha Piperita (Peppermint) Oil, PEG-40 Hydrogenated Castor Oil, Polyquaternium-10, Propylene Glycol, Disodium EDTA, Saccharide Isomerate, Glycerin, Hydrolyzed Rice Protein, Alpha-Glucan Oligosaccharide, Squalane, Sarcosine, Sodium Citrate, Pentylene Glycol, Sodium Acetylated Hyaluronate, Sodium Hyaluronate, Sodium Hyaluronate Crosspolymer, Hydrolyzed Sodium Hyaluronate, Ethylhexylglycerin.",
+        "ingredientsComplete": true,
+        "fragrance": true,
+        "sourceUrl": "https://www.watsons.com.my/hair-system-by-watsons-scalptech-dermo-soothing-shampoo-for-sensitive-scalp-500ml/p/BP_1015514",
+        "sourceName": "Watsons Malaysia",
+        "reviewedAt": "2026-12-04",
+        "status": "source-reviewed",
+        "note": "Contains peppermint oil, a fragrant essential oil. Online ingredient snapshot; compare with the bottle before use."
+      },
+      "listing": {
+        "id": "BP_1015514",
+        "retailer": "Watsons Malaysia",
+        "url": "https://www.watsons.com.my/hair-system-by-watsons-scalptech-dermo-soothing-shampoo-for-sensitive-scalp-500ml/p/BP_1015514",
+        "price": 29.18,
+        "regularPrice": 38.9,
+        "currency": "MYR",
+        "observedAt": "2026-12-04",
+        "stock": "unknown",
+        "affiliate": false
+      }
+    },
+    {
+      "id": "sunsilk-hijab-volume",
+      "brand": "Sunsilk",
+      "name": "Hijab Recharge Volume Shampoo",
+      "size": "300 ml",
+      "market": "MY",
+      "tags": [
+        "volume",
+        "headwear"
+      ],
+      "claim": "Marketed for hijab wearers who want more volume, with long-lasting fragrance.",
+      "formulation": {
+        "id": "sunsilk-hijab-volume-20261204",
+        "ingredients": "Water, Sodium Laureth Sulfate, Dimethiconol, Cocamidopropyl Betaine, Sodium Chloride, Perfume, Sodium Benzoate, Carbomer, Citric Acid, Menthol, Guar Hydroxypropyltrimonium Chloride, TEA-Dodecylbenzenesulfonate, TEA-Sulfate, Mica, Disodium EDTA, Polyurethane Crosspolymer-2, Cyclotetrasiloxane, Phenoxyethanol, Urea, Titanium Dioxide, Acrylamidopropyltrimonium Chloride/Acrylamide Copolymer, Acetic Acid, Xanthan Gum, Propylene Glycol, Iodopropynyl Butylcarbamate, Mentha Piperita (Peppermint) Leaf Extract, Fragaria Ananassa (Strawberry) Fruit Juice, Trideceth-9, Sodium Sulfate, Bisabolol, CI 15985, CI 17200.",
+        "ingredientsComplete": true,
+        "fragrance": true,
+        "sourceUrl": "https://www.watsons.com.my/sunsilk-hijab-recharge-volume-shampoo-300ml/p/BP_89704",
+        "sourceName": "Watsons Malaysia",
+        "reviewedAt": "2026-12-04",
+        "status": "source-reviewed",
+        "note": "Online ingredient snapshot; compare with the bottle before use."
+      },
+      "listing": {
+        "id": "BP_89704",
+        "retailer": "Watsons Malaysia",
+        "url": "https://www.watsons.com.my/sunsilk-hijab-recharge-volume-shampoo-300ml/p/BP_89704",
+        "price": 10.87,
+        "regularPrice": 14.49,
+        "currency": "MYR",
+        "observedAt": "2026-12-04",
+        "stock": "unknown",
+        "affiliate": false
+      }
+    },
+    {
+      "id": "safi-curly-anti-frizz",
+      "brand": "SAFI",
+      "name": "Shayla Supa Curly, Anti Frizz & Fragrant Shampoo",
+      "size": "280 g",
+      "market": "MY",
+      "tags": [
+        "frizz",
+        "moisture",
+        "curly",
+        "headwear"
+      ],
+      "claim": "Marketed for frizzy, tangled curly hair, with a focus on hijab wearers.",
+      "formulation": {
+        "id": "safi-curly-anti-frizz-20261204",
+        "ingredients": "Water, Sodium Laureth Sulfate, Glycol Distearate, Cocamidopropyl Betaine, Dimethiconol, Fragrance, Cocamide MEA, Cetyl Alcohol, Sodium Xylenesulfonate, Sodium Citrate, Sodium Methyl Cocoyl Taurate, Citric Acid, Guar Hydroxypropyltrimonium Chloride, Stearyl Alcohol, Polyquaternium-6, Panthenol, Acrylamidopropyltrimonium Chloride/Acrylamide Copolymer, Sodium Chloride, Disodium EDTA, TEA-Dodecylbenzenesulfonate, Butylene Glycol, Olea Europaea (Olive) Fruit Oil, Crocus Sativus (Saffron) Flower Extract, Glycerin, PEG-7 Glyceryl Cocoate, Punica Granatum (Pomegranate) Extract, Nigella Sativa (Habbatus Sauda) Seed Oil, Pentylene Glycol, Phoenix Dactylifera (Date) Fruit Extract, Hydrolyzed Soy Protein, Honey Extract, Ficus Carica (Fig) Fruit Extract, Luteolin, Propanediol, Alpha-Glucan Oligosaccharide, Ceramide 3, Polyquaternium-11, Glucose, Propylene Glycol, Hydroxyphenyl Propamidobenzoic Acid, Polymnia Sonchifolia Root Juice, Allium Cepa (Onion) Bulb Extract, Arginine HCl, Citrulline, Glucosamine HCl, Niacinamide, Ornithine HCl, Panax Ginseng Root Extract, Pyridoxine HCl, Maltodextrin, Biotin, Lactobacillus, Phenoxyethanol, Sodium Benzoate, Potassium Sorbate, Ethylhexylglycerin.",
+        "ingredientsComplete": true,
+        "fragrance": true,
+        "sourceUrl": "https://www.watsons.com.my/safi-curly-anti-frizz-fragrant-shampoo-280g/p/BP_1003584",
+        "sourceName": "Watsons Malaysia",
+        "reviewedAt": "2026-12-04",
+        "status": "source-reviewed",
+        "note": "Online ingredient snapshot; compare with the bottle before use."
+      },
+      "listing": {
+        "id": "BP_1003584",
+        "retailer": "Watsons Malaysia",
+        "url": "https://www.watsons.com.my/safi-curly-anti-frizz-fragrant-shampoo-280g/p/BP_1003584",
+        "price": 13.01,
+        "regularPrice": 15.3,
+        "currency": "MYR",
+        "observedAt": "2026-12-04",
+        "stock": "unknown",
+        "affiliate": false
+      }
+    },
+    {
+      "id": "monday-smooth",
+      "brand": "MONDAY Haircare",
+      "name": "Smooth Shampoo",
+      "size": "354 ml",
+      "market": "MY",
+      "tags": [
+        "frizz",
+        "moisture",
+        "curly"
+      ],
+      "claim": "Marketed for curly, wavy and frizzy hair that is hard to manage.",
+      "formulation": {
+        "id": "monday-smooth-20261204",
+        "ingredients": "Aqua (Water), Cocamidopropyl Betaine, Disodium Laureth Sulfosuccinate, Sodium Cocoyl Isethionate, Glycol Distearate, Dimethicone, Sodium Chloride, Glycerin, Sodium Hyaluronate, Butyrospermum Parkii (Shea) Butter, Cocamide MIPA, Dimethiconol, Carbomer, Polyquaternium-10, Sodium Hydroxide, Laureth-23, TEA-Dodecylbenzenesulfonate, C12-15 Pareth-3, Guar Hydroxypropyltrimonium Chloride, Citric Acid, Ethylhexylglycerin, Phenoxyethanol, Sodium Benzoate, Parfum (Fragrance), Hexyl Cinnamal, Linalool.",
+        "ingredientsComplete": true,
+        "fragrance": true,
+        "sourceUrl": "https://www.watsons.com.my/monday-haircare-smooth-shampoo-354ml/p/BP_1029859",
+        "sourceName": "Watsons Malaysia",
+        "reviewedAt": "2026-12-04",
+        "status": "source-reviewed",
+        "note": "The retailer lists shampoo and conditioner ingredients together; only the shampoo list is shown. Online ingredient snapshot; compare with the bottle before use."
+      },
+      "listing": {
+        "id": "BP_1029859",
+        "retailer": "Watsons Malaysia",
+        "url": "https://www.watsons.com.my/monday-haircare-smooth-shampoo-354ml/p/BP_1029859",
+        "price": 19.5,
+        "regularPrice": 39.0,
+        "currency": "MYR",
+        "observedAt": "2026-12-04",
         "stock": "unknown",
         "affiliate": false
       }

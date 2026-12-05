@@ -3,12 +3,15 @@
 	"name": "rooted",
 	"main": ".open-next/worker.js",
 	"compatibility_date": "2026-12-03",
+	// Public at https://rooted.<account-subdomain>.workers.dev; no extra per-version preview links.
+	"workers_dev": true,
+	"preview_urls": false,
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
 	"assets": {
 		"directory": ".open-next/assets",
 		"binding": "ASSETS"
 	},
-	// Per-visitor limit on the photo scanner, which spends NVIDIA credits on every call.
+	// Per-visitor limit on the photo scanner, which spends AI provider credits on every call.
 	// namespace_id is any number you choose, unique within your Cloudflare account.
 	"ratelimits": [
 		{
@@ -19,6 +22,6 @@
 	],
 	"observability": { "enabled": true }
 	// Secrets (never put them in this file): set with `npx wrangler secret put <NAME>`
-	// NVIDIA_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
-	// Plain vars (optional): NVIDIA_MODEL
+	// SCANNER_API_KEY, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY
+	// Also set as secrets or vars: SCANNER_API_BASE, SCANNER_MODEL
 }

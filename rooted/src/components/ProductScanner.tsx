@@ -3,6 +3,8 @@
 import { useCallback, useRef, useState } from "react";
 import { track } from "@/lib/analytics";
 import type { ProductResult } from "@/lib/types";
+import { prepareLabelImage } from "@/lib/label-image";
+import LabelSideExample from "./LabelSideExample";
 
 interface Props {
   onResult: (product: ProductResult, previewUrl: string) => void;
@@ -31,9 +33,9 @@ export default function ProductScanner({ onResult }: Props) {
       track("upload_completed");
 
       const steps = [
-        "Reading the label...",
-        "Identifying the product...",
-        "Looking at the ingredients...",
+        "Preparing the photo...",
+        "Reading the small print...",
+        "Checking each ingredient...",
         "Almost done...",
       ];
       let idx = 0;
@@ -44,8 +46,14 @@ export default function ProductScanner({ onResult }: Props) {
 
       try {
         const body = new FormData();
-        body.append("image", file);
-        const res = await fetch("/api/analyze", { method: "POST", body, signal: AbortSignal.timeout(55000) });
+        try {
+          // Upright, full-resolution photo so small print keeps every pixel.
+          const prepared = await prepareLabelImage(file);
+          body.append("image", new File([prepared], "label.jpg", { type: "image/jpeg" }));
+        } catch {
+          body.append("image", file); // older browsers: send the original photo
+        }
+        const res = await fetch("/api/analyze", { method: "POST", body, signal: AbortSignal.timeout(115000) });
         const product = await res.json();
         if (!res.ok) {
           throw new Error(product?.error || "Something went wrong.");
@@ -132,9 +140,10 @@ export default function ProductScanner({ onResult }: Props) {
           Let&apos;s start with what you already own.
         </h2>
         <p className="mx-auto mt-5 max-w-lg text-base leading-relaxed text-muted">
-          Upload a photo of your shampoo, conditioner, serum, oil, or other
-          hair product.
+          Photograph the side of the bottle that lists the ingredients. Fill the frame
+          with the label, keep it flat and in focus, and avoid glare.
         </p>
+        <LabelSideExample />
 
         <div
           onDrop={onDrop}

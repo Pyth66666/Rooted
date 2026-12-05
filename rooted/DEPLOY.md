@@ -10,10 +10,12 @@ ROOTED runs as one Cloudflare Worker built with the OpenNext adapter. Supabase s
    npx wrangler login
    ```
 
-2. Add the server secrets. Each command asks for the value; nothing is stored in the repo.
+2. Add the server secrets. Each command asks for the value; nothing is stored in the repo. `SCANNER_API_BASE` is the provider base URL ending in `/v1` (for example a LiteLLM proxy); leave the three scanner values unset to use NVIDIA with `NVIDIA_API_KEY`.
 
    ```
-   npx wrangler secret put NVIDIA_API_KEY
+   npx wrangler secret put SCANNER_API_BASE
+   npx wrangler secret put SCANNER_API_KEY
+   npx wrangler secret put SCANNER_MODEL
    npx wrangler secret put SUPABASE_URL
    npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
    ```
@@ -42,7 +44,7 @@ This builds with OpenNext and uploads the Worker. `npm run preview` runs the sam
 | Scanner rate limit | 5 scans per visitor IP per minute, then HTTP 429 | `ratelimits` in `wrangler.jsonc`, enforced in `src/app/api/analyze/route.ts` |
 | Worker size | ~1.2 MiB gzip of the 3 MiB free cap | check with `npx wrangler deploy --dry-run` |
 | Free plan requests | 100,000 per day | Cloudflare dashboard → Workers → Metrics |
-| NVIDIA credits | no daily cap in code yet | set a spending/usage limit in the NVIDIA account |
+| AI provider credits | no daily cap in code yet | set a budget or key limit at the provider (LiteLLM supports per-key budgets) |
 
 The per-minute limit stops bursts, not a slow steady drain. A daily per-visitor cap needs storage (KV or D1); add it if scanner usage grows. A Cloudflare WAF rate-limiting rule on `/api/analyze` is a second layer you can add in the dashboard.
 
@@ -54,4 +56,4 @@ The per-minute limit stops bursts, not a slow steady drain. A daily per-visitor 
 
 ## Scaling
 
-The Worker scales automatically. The likely bottlenecks are the free request quota (100k/day), NVIDIA credits on the scanner, and Supabase free-tier limits (database size, auth emails per hour). Watch those three before anything else.
+The Worker scales automatically. The likely bottlenecks are the free request quota (100k/day), AI provider credits on the scanner, and Supabase free-tier limits (database size, auth emails per hour). Watch those three before anything else.

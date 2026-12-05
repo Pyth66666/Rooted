@@ -1,6 +1,6 @@
 import type { ProductResult } from "@/lib/types";
 
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 const CATEGORIES = [
   "HYDRATING",
@@ -15,8 +15,8 @@ type Category = (typeof CATEGORIES)[number];
 const PROMPT = `You are a haircare product analyst. Analyze the hair product label in this photo.
 
 1. Read the product name, brand, and category (e.g. Shampoo, Conditioner, Hair Oil, Serum, Mask).
-2. Extract the ingredient list from the label. If the ingredients panel is not visible, say so honestly instead of guessing.
-3. For each ingredient you can read, categorize it and explain what it does for hair in simple, honest language. Never make medical claims. Use hedged language ("may help", "commonly used").
+2. Write out the ingredient list into ingredientsText, in the order printed, separated by commas. Ingredient print is usually tiny and a little blurry; that is expected, so read it closely and give your best reading of every ingredient rather than leaving the list empty. Small print often confuses similar letters (l/I/1, rn/m, cl/d, O/0), so check each name against real INCI ingredient names. Put [unclear] only in place of a single word you cannot make out at all. Do not add ingredients that are not printed. Leave ingredientsText empty only if no ingredient list is in the photo, and say so in the summary.
+3. For each ingredient in ingredientsText (skip [unclear] ones), categorize it and explain what it does for hair in simple, honest language. Never make medical claims. Use hedged language ("may help", "commonly used").
 4. Write a short summary of what the product appears designed for, list who it may be best for, and anything worth considering/caution.
 
 Respond in JSON only.`;
@@ -31,6 +31,7 @@ const responseSchema = {
     summary: { type: "string" },
     bestFor: { type: "array", items: { type: "string" } },
     consider: { type: "array", items: { type: "string" } },
+    ingredientsText: { type: "string" },
     ingredients: {
       type: "array",
       items: {
@@ -53,6 +54,7 @@ const responseSchema = {
     "summary",
     "bestFor",
     "consider",
+    "ingredientsText",
     "ingredients",
   ],
 };
@@ -81,7 +83,11 @@ export async function POST(request: Request) {
       { status: 429 }
     );
   }
-  const apiKey = process.env.NVIDIA_API_KEY;
+  // Any OpenAI-compatible vision endpoint (NVIDIA by default, or a LiteLLM proxy).
+  // SCANNER_API_BASE is the base URL ending in /v1; SCANNER_API_KEY and SCANNER_MODEL go with it.
+  const apiKey = process.env.SCANNER_API_KEY || process.env.NVIDIA_API_KEY;
+  const apiBase = (process.env.SCANNER_API_BASE || "https://integrate.api.nvidia.com/v1").replace(/\/+$/, "");
+  const model = process.env.SCANNER_MODEL || process.env.NVIDIA_MODEL || "meta/llama-3.2-90b-vision-instruct";
   if (!apiKey) {
     return Response.json(
       { error: "Photo analysis is temporarily unavailable." },
@@ -109,7 +115,10 @@ export async function POST(request: Request) {
   if (!((file.type === "image/jpeg" && jpeg) || (file.type === "image/png" && png))) {
     return Response.json({ error: "Choose a valid JPG or PNG photo." }, { status: 400 });
   }
-  const imageBase64 = bytes.toString("base64");
+  const content = [
+    { type: "text", text: PROMPT + "\nReturn one JSON object matching this schema, without markdown: " + JSON.stringify(responseSchema) },
+    { type: "image_url", image_url: { url: `data:${file.type};base64,${bytes.toString("base64")}` } },
+  ];
 
   let data: unknown;
   try {
@@ -117,37 +126,35 @@ export async function POST(request: Request) {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         res = await fetch(
-      "https://integrate.api.nvidia.com/v1/chat/completions",
+      `${apiBase}/chat/completions`,
       {
         method: "POST",
-        signal: AbortSignal.timeout(22000),
+        signal: AbortSignal.timeout(50000),
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${apiKey}`,
         },
         body: JSON.stringify({
-          model: process.env.NVIDIA_MODEL || "meta/llama-3.2-90b-vision-instruct",
-          messages: [{ role: "user", content: [
-            { type: "text", text: PROMPT + "\nReturn one JSON object matching this schema, without markdown: " + JSON.stringify(responseSchema) },
-            { type: "image_url", image_url: { url: `data:${file.type};base64,${imageBase64}` } },
-          ] }],
+          model,
+          messages: [{ role: "user", content }],
           stream: false,
-          temperature: 0.2,
-          max_tokens: 4096,
+          // Newer GPT-style models behind a proxy accept only the default temperature.
+          ...(process.env.SCANNER_API_BASE ? {} : { temperature: 0.2 }),
+          max_tokens: 6000,
         }),
       }
     );
         if (![502, 503, 504].includes(res.status) || attempt === 1) break;
         await res.body?.cancel();
       } catch (error) {
-        if (attempt === 1) throw error;
+        if (attempt === 1 || (error instanceof Error && error.name === "TimeoutError")) throw error;
       }
     }
 
     if (!res) throw new Error("No response from photo service.");
     if (!res.ok) {
       await res.body?.cancel();
-      console.error("NVIDIA API error:", res.status);
+      console.error("Scanner provider error:", res.status);
       return Response.json(
         { error: res.status === 429
           ? "The photo service has reached its request limit. Please try again later."
@@ -169,8 +176,8 @@ export async function POST(request: Request) {
   if (choice?.finish_reason !== "stop") {
     return Response.json({ error: "Could not finish reading the label. Please try a clearer photo." }, { status: 422 });
   }
-  const content = choice.message?.content;
-  const text = typeof content === "string" ? content.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "") : "";
+  const reply = choice.message?.content;
+  const text = typeof reply === "string" ? reply.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "") : "";
 
   if (!text) {
     return Response.json(
@@ -193,6 +200,7 @@ export async function POST(request: Request) {
     );
   }
 
+  const transcript = (parsed as { ingredientsText?: unknown }).ingredientsText;
   const result: ProductResult = {
     name: String(parsed.name).slice(0, 200),
     brand: String(parsed.brand ?? "Unknown").slice(0, 100),
@@ -211,17 +219,19 @@ export async function POST(request: Request) {
         description: String(i.description ?? "").slice(0, 800),
         detail: String(i.detail ?? "").slice(0, 2500),
       })),
-    // Raw, unparsed ingredient names for manual review/correction.
-    ingredientsRaw: parsed.ingredients
-      .filter((i) => i && typeof i.name === "string")
-      .map((i) => String(i.name))
-      .join(", "),
+    // Word-for-word transcription from the label, for manual review/correction.
+    ingredientsRaw: (typeof transcript === "string" && transcript.trim()
+      ? transcript
+      : parsed.ingredients.filter((i) => i && typeof i.name === "string").map((i) => String(i.name)).join(", ")
+    ).trim().slice(0, 5000),
   };
   // ponytail: heuristic low-confidence — model gives no numeric OCR confidence;
   // flag when few ingredients or a telling summary. Replace with a real OCR
   // confidence source when the vision pipeline adds one.
   result.lowConfidence =
     (result.ingredients.length > 0 && result.ingredients.length <= 4) ||
+    !result.ingredientsRaw ||
+    /\[unclear\]/i.test(result.ingredientsRaw) ||
     /could not|cannot read|unable to read|blurr/i.test(result.summary);
 
   return Response.json(result);
