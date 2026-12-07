@@ -303,13 +303,20 @@ const fmt = (s) => {
 };
 const plannedBefore = (i) => BEATS.slice(0, i).reduce((a, b) => a + b.seconds, 0);
 let lastNotesSecond = -1;
+// Presenter view: /pitch/presenter.html in a second window, on the laptop screen, while this
+// window is on the projector. They talk over a BroadcastChannel (same browser, same computer).
+const presenter = "BroadcastChannel" in window ? new BroadcastChannel("rooted-pitch") : null;
+presenter?.addEventListener("message", ({ data }) => {
+  if (data?.type === "step") { if (!started) begin(); else step(data.dir); }
+  if (data?.type === "hello") renderNotes(true);
+});
 function renderNotes(force) {
   const elapsed = started ? now() - timerStart : 0;
   const sec = Math.floor(elapsed);
   if (!force && sec === lastNotesSecond) return;
   lastNotesSecond = sec;
   const sl = slideAt >= 0 ? SLIDES[slideAt] : null;
-  const b = sl ? { title: sl.title, act: "CIP Spark slides", cue: sl.cue, seconds: 30 } : BEATS[index];
+  const b = sl ? { title: sl.title, act: sl.speaker ? `CIP Spark slides · ${sl.speaker} speaks` : "CIP Spark slides", cue: sl.cue, seconds: 30 } : BEATS[index];
   const inBeat = realBeatTime();
   $("n-beat").textContent = sl ? `Slide ${slideAt + 1} of ${SLIDES.length}` : `Beat ${index + 1} of ${BEATS.length}`;
   $("n-title").textContent = b.title;
@@ -326,6 +333,12 @@ function renderNotes(force) {
   warn.textContent = ["", "4:00 — one minute left", "4:30 — thirty seconds left", "5:00 — time"][level];
   $("notes").dataset.warn = level;
   document.body.dataset.warn = level;
+  // The presenter window (P) gets the same notes; the audience screen shows none of them.
+  presenter?.postMessage({
+    type: "state", started, label: $("n-beat").textContent, title: b.title, act: b.act, cue: b.cue,
+    next: $("n-next").textContent, inBeat: $("n-time").textContent, elapsed: fmt(elapsed),
+    remaining: fmt(TOTAL_SECONDS - elapsed), warn: warn.textContent, level, slide: sl ? sl.src : null,
+  });
 }
 
 let toastTimer = 0;
@@ -364,15 +377,15 @@ foldEl.addEventListener("animationend", (e) => { if (e.target === foldEl) foldEl
 
 // ---- The CIP Spark slides: after the last beat, each click shows the next slide ----------------
 const SLIDES = [
-  { title: "Executive summary", cue: "Rooted is building the intelligence layer for personalised haircare. For retailers and pharmacies, we help them deliver personalised shopping experiences and understand their customers. For consumers, we match hair concerns with suitable products through evidence-led recommendations. These insights let us identify underserved needs and develop our own science-backed products." },
-  { title: "Market opportunity", cue: "Malaysia's haircare market is estimated at RM1.7 billion, with shampoo an estimated RM765 million. We take a bottom-up approach: an initial annual revenue target of RM60,000 from one retail partner and 100 paying consumers." },
-  { title: "How Rooted works: B2B and B2C", cue: "Our intelligence engine combines consumer intelligence, scientific knowledge and product intelligence. It identifies suitable ingredients, matches them with available products and explains why. The same engine serves retailers through their catalogue and consumers directly, and with consent both feed insights back." },
-  { title: "How Rooted works: our own products", cue: "What we learn on the platform shows where needs are underserved. We validate that need, work with universities and formulation partners, and develop a targeted product: customer needs first, then products." },
-  { title: "Go-to-market strategy", cue: "A phased plan: a retail pilot first, then market intelligence, then evidence-led products, then scaling across retailers and categories." },
-  { title: "Roadmap", cue: "By month 18 we aim to deliver a commercially ready platform, one retail pilot, 300 to 500 consumer profiles, one validated unmet need, and two more retail partners in the pipeline." },
-  { title: "Early validation and traction", cue: "We tested a live prototype with an early-access cohort of 15 submissions. Hair fall was the most selected concern, and 4 in 5 hair-fall respondents picked RM40 to 60 or 'I don't mind'. Early signals, not proof." },
-  { title: "Competitive landscape", cue: "Revieve, Haut.AI and Prose validate the personalisation opportunity. Our difference: a Malaysia-first haircare focus, evidence-linked recommendations, and the loop from consumer outcomes to future products." },
-  { title: "Funding ask", cue: "We are seeking RM150,000: 70% for technology and scientific development, 30% for market validation and commercialisation. With Cradle's support we want to build the intelligence behind better haircare decisions, and better haircare products." },
+  // Speaker notes copied word for word from the CIP Spark draft deck.
+  {"title": "Executive summary", "speaker": "Ming Ming", "cue": "Rooted is building the intelligence layer for personalised haircare.\nFor retailers and pharmacies, we help them deliver personalised shopping experiences and better understand their customers.\nFor consumers, we match their hair concerns with suitable products through evidence-led recommendations.\nMore importantly, these insights allow us to identify underserved needs and eventually develop our own science-backed haircare products."},
+  {"title": "Market opportunity", "speaker": "Ming Ming", "cue": "Malaysia's haircare market is estimated at RM1.7 billion, with shampoo representing an estimated RM765 million opportunity.\nHowever, we are taking a bottom-up approach.\nOur initial annual revenue target is RM60,000, based on securing one retail partner and acquiring 100 paying consumers.\nThis gives us a focused and measurable starting point."},
+  {"title": "How Rooted works: B2B and B2C", "speaker": "Adief", "cue": "So, how does Rooted's technology actually work?\nOur intelligence engine combines three key data layers: consumer intelligence, scientific knowledge and product intelligence.\nWhen consumers complete an assessment, our engine identifies suitable ingredients, matches them with available products and explains the science behind each recommendation.\nWhat makes this technology scalable is that the same engine serves two markets.\nFor B2B, we integrate with retailers' existing product catalogues, enabling personalised recommendations online or in-store.\nFor B2C, consumers access Rooted directly to discover products suited to their individual needs.\nWith consent, both channels feed consumer insights back into our engine, helping us continuously refine our recommendations.\nOne intelligence engine, two market applications, and a continuous learning loop."},
+  {"title": "How Rooted works: our own products", "speaker": "Adief", "cue": "The second opportunity comes from what we learn through the platform.\nFor example, if consumers with sensitive scalps repeatedly report dissatisfaction with existing anti-hair-fall products, this signals a potential market gap.\nWe can validate that need and work with universities and formulation partners to develop a targeted solution.\nInstead of developing products and searching for customers, we identify customer needs before developing products."},
+  {"title": "Go-to-market strategy", "speaker": "Adief", "cue": "Our 18-month roadmap is structured into four phases: Build, Pilot, Prove and Commercialise.\nWe begin by developing our intelligence engine and securing our first retail pilot partner.\nNext, we deploy the platform, onboard users and collect real consumer insights.\nWe then refine our recommendations, validate consumer demand and identify unmet product needs.\nFinally, we focus on commercial readiness, expanding retail partnerships and developing our first formulation prototype.\nOur goal is to prove technical feasibility, consumer demand and commercial viability."},
+  {"title": "Roadmap", "speaker": "Adief", "cue": "By month 18, we aim to deliver a commercially ready platform, secure one retail pilot, collect 300–500 consumer profiles, validate one unmet product need and build a pipeline of two additional retail partners."},
+  {"title": "Competitive landscape", "speaker": "Ming Ming", "cue": "Existing players such as Revieve, Haut.AI and Prose validate the personalisation opportunity.\nOur differentiation lies in our Malaysia-first haircare focus, evidence-linked recommendations and the intelligence loop connecting consumer outcomes to future product development.\nOver time, this specialised dataset can become our competitive advantage."},
+  {"title": "Funding ask", "speaker": "Ming Ming", "cue": "We are seeking RM150,000, with 70% allocated to technology and scientific development, and the remaining 30% to market validation and commercialisation.\nWith Cradle's support, we want to build the intelligence behind better haircare decisions and ultimately, better haircare products."},
 ].map((s, i) => ({ ...s, src: `/pitch/slides/slide-${String(i + 1).padStart(2, "0")}.jpg` }));
 let slideAt = -1; // -1: still in the film
 const deckEl = $("deck");
@@ -420,6 +433,11 @@ addEventListener("keydown", (e) => {
   const k = e.key;
   if (k === "f" || k === "F") return toggleFullscreen();
   if (k === "n" || k === "N") return document.body.classList.toggle("notes-open");
+  if (k === "p" || k === "P") {
+    const w = open("/pitch/presenter.html", "rooted-presenter", "popup,width=1000,height=680");
+    if (!w) toast("Allow pop-ups to open the presenter view");
+    return;
+  }
   if (k === "q" || k === "Q") return applyQuality(quality === "normal" ? "low" : "normal", true);
   if (k === "m" || k === "M") return toast(sound.toggle() ? "Sound on" : "Sound off");
   if (k === "ArrowRight" || k === " " || k === "PageDown" || k === "Enter") {
