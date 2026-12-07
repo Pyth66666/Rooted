@@ -333,3 +333,86 @@ html, body { touch-action: manipulation; overscroll-behavior: none; -webkit-user
 }
 #deck-turn { display: none; position: absolute; left: 0; right: 0; bottom: 18%; margin: 0; text-align: center; font: 500 14px/1.3 system-ui, sans-serif; color: #6d6a62; }
 @media (orientation: portrait) and (pointer: coarse) { #deck-turn { display: block; } }
+
+/* ---- "How Rooted works: B2B and B2C" as a live scene (replaces that slide's picture) ---- */
+#flow {
+  position: fixed; inset: 0; z-index: 8; background: radial-gradient(ellipse at 50% 40%, #fbf8f1 0%, #f1ece1 70%, #e9e3d6 100%);
+  color: var(--charcoal); opacity: 0; pointer-events: none; transition: opacity 0.6s ease;
+  display: grid; grid-template-columns: 1fr minmax(300px, 25vw) 1fr; grid-template-rows: auto 1fr auto;
+  column-gap: 2.4vw; padding: 3.2vh 3.4vw 2.6vh;
+}
+#flow.show { opacity: 1; pointer-events: auto; }
+.flow-head { grid-column: 1 / -1; text-align: center; }
+.flow-kicker { font-size: 13px; font-weight: 600; letter-spacing: 0.28em; text-transform: uppercase; color: #8a7a5c; }
+.flow-head h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(30px, 3.1vw, 58px); line-height: 1.05; letter-spacing: -0.015em; color: var(--sage); margin-top: 6px; }
+.flow-head h2 em { font-style: italic; }
+
+.flow-engine {
+  grid-column: 2; grid-row: 2; align-self: center; position: relative; z-index: 2;
+  background: var(--sage); color: var(--ivory); border-radius: 22px; padding: 22px 22px 18px;
+  box-shadow: 0 24px 60px -24px rgba(47, 74, 58, 0.55);
+  transition: transform 0.7s var(--enter), opacity 0.7s var(--enter);
+}
+.flow-engine-name { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #cfd8cf; }
+.flow-engine-name b { color: var(--yellow); font-weight: 600; letter-spacing: 0.28em; margin-right: 6px; }
+.flow-layers { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+.flow-layers li { background: rgba(246, 242, 233, 0.08); border: 1px solid rgba(246, 242, 233, 0.16); border-radius: 12px; padding: 10px 12px; }
+.flow-layers b { display: block; font-weight: 600; font-size: clamp(14px, 1vw, 18px); }
+.flow-layers span { font-size: clamp(12px, 0.8vw, 14px); color: #c9d3c9; }
+.flow-how { list-style: none; padding: 0; margin: 14px 0 0; display: flex; justify-content: space-between; gap: 4px; counter-reset: how; }
+.flow-how li { counter-increment: how; font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--yellow); }
+.flow-how li::before { content: counter(how) " "; color: #cfd8cf; font-weight: 400; }
+/* Connectors from the engine out to each market; in the last step they also run back. */
+.flow-engine::before, .flow-engine::after {
+  content: ""; position: absolute; top: 50%; width: 2.4vw; height: 0; border-top: 3px dashed #b9a77f;
+  opacity: 0; transition: opacity 0.5s ease 0.3s;
+}
+.flow-engine::before { right: 100%; }
+.flow-engine::after { left: 100%; }
+#flow[data-step="1"] .flow-engine::before, #flow[data-step="2"] .flow-engine::before, #flow[data-step="3"] .flow-engine::before,
+#flow[data-step="2"] .flow-engine::after, #flow[data-step="3"] .flow-engine::after { opacity: 1; }
+
+.flow-side { grid-row: 2; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto 1fr; column-gap: 1.6vw; row-gap: 1.4vh; align-items: center; min-height: 0;
+  opacity: 0; transform: translateY(28px); transition: opacity 0.7s var(--enter), transform 0.7s var(--enter); }
+.flow-b2b { grid-column: 1; }
+.flow-b2c { grid-column: 3; }
+#flow[data-step="1"] .flow-b2b, #flow[data-step="2"] .flow-b2b, #flow[data-step="3"] .flow-b2b,
+#flow[data-step="2"] .flow-b2c, #flow[data-step="3"] .flow-b2c { opacity: 1; transform: none; }
+.flow-label { grid-column: 1 / -1; display: flex; flex-direction: column; gap: 2px; }
+.flow-b2b .flow-label { text-align: left; }
+.flow-tag { align-self: flex-start; font-size: 12px; font-weight: 700; letter-spacing: 0.16em; color: var(--sage); background: var(--yellow); border-radius: 999px; padding: 4px 10px; }
+.flow-label b { font-family: var(--serif); font-weight: 400; font-size: clamp(22px, 1.8vw, 34px); color: var(--sage); line-height: 1.1; margin-top: 6px; }
+.flow-label > span:last-child { font-size: 14px; color: #6d6a62; }
+.flow-points { list-style: none; padding: 0; display: grid; gap: 10px; align-self: center; }
+.flow-points li { font-size: clamp(14px, 1vw, 18px); color: #3c3d37; padding-left: 18px; position: relative; line-height: 1.3; }
+.flow-points li::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 8px; height: 8px; border-radius: 50%; background: var(--sage); }
+.flow-b2c .device { order: 2; }
+.flow-b2c .flow-points { order: 1; text-align: right; }
+.flow-b2c .flow-points li { padding: 0 18px 0 0; }
+.flow-b2c .flow-points li::before { left: auto; right: 0; }
+
+/* Devices hold the real MVP at its own size, scaled down to fit (main.js sets --s). */
+.device { position: relative; align-self: center; background: #1d1f1c; box-shadow: 0 30px 70px -30px rgba(20, 22, 18, 0.6), inset 0 0 0 2px #3a3d38; }
+.device.kiosk { border-radius: 26px; padding: 14px; }
+.device.phone { border-radius: 44px; padding: 11px; }
+.device-screen { position: relative; overflow: hidden; background: #fff; width: calc(var(--w) * var(--s) * 1px); height: calc(var(--h) * var(--s) * 1px); }
+.device.kiosk .device-screen { border-radius: 14px; }
+.device.phone .device-screen { border-radius: 34px; }
+.device iframe { position: absolute; left: 0; top: 0; border: 0; width: calc(var(--w) * 1px); height: calc(var(--h) * 1px); transform: scale(var(--s)); transform-origin: 0 0; background: #f6f2e9; }
+.device-zoom { position: absolute; right: -14px; top: -14px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--yellow); color: var(--sage); font-size: 17px; font-weight: 700; cursor: pointer; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.4); }
+.device.big { position: fixed; z-index: 20; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+#flow.zoomed .flow-head, #flow.zoomed .flow-engine, #flow.zoomed .flow-label, #flow.zoomed .flow-points, #flow.zoomed .flow-loop, #flow.zoomed .flow-hint, #flow.zoomed .device:not(.big) { opacity: 0.1; transition: opacity 0.4s ease; }
+#flow.zoomed { background: #d9d3c6; }
+
+.flow-loop { grid-column: 1 / -1; grid-row: 3; text-align: center; font-size: clamp(15px, 1.15vw, 21px); color: #3c3d37; opacity: 0; transform: translateY(12px); transition: opacity 0.6s var(--enter), transform 0.6s var(--enter); padding-top: 1.4vh; }
+.flow-loop b { color: var(--sage); font-weight: 600; }
+.flow-loop-icon { display: inline-block; color: #b08a2e; font-size: 1.4em; vertical-align: -0.1em; margin-right: 4px; }
+#flow[data-step="3"] .flow-loop { opacity: 1; transform: none; }
+#flow[data-step="3"] .flow-loop-icon { animation: flow-spin 3s linear infinite; }
+#flow[data-step="3"] .flow-engine::before, #flow[data-step="3"] .flow-engine::after { animation: flow-pulse 1.6s ease-in-out infinite; }
+@keyframes flow-spin { to { transform: rotate(-360deg); } }
+@keyframes flow-pulse { 50% { border-top-color: var(--sage); } }
+.flow-hint { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 12px; color: #8b877c; letter-spacing: 0.04em; }
+.capture #flow { display: none !important; }
+@media (orientation: portrait) { #flow { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto auto; overflow: auto; }
+  .flow-engine, .flow-b2b, .flow-b2c, .flow-loop { grid-column: 1; grid-row: auto; } .flow-engine::before, .flow-engine::after { display: none; } }

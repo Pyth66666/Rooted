@@ -104,11 +104,12 @@ const ALL_BEATS = [
     n: 8, act: "The intelligence layer", title: "Understanding the consumer.", seconds: 25, built: true,
     cue: "Aisha simply enters her hair concerns, lifestyle and budget.", speaker: "Ming Ming",
     camera: {
-      duration: 6,
-      pos: [st(0, 1.52, 3.5), st(0.1, 1.44, 1.9), st(0.08, 1.38, 1.18)],
-      look: [st(0, 1.45, 0), st(-0.04, 1.38, 0), st(-0.06, 1.36, 0)],
+      // Straight onto the phone screen: no wide shot, only a slight settle.
+      duration: 1.2,
+      pos: [st(0.09, 1.39, 1.3), st(0.08, 1.38, 1.18)],
+      look: [st(-0.06, 1.36, 0), st(-0.06, 1.36, 0)],
     },
-    cues: [{ id: "profile-caption", at: 6.3 }], // with the first selection, once the camera has arrived
+    cues: [{ id: "profile-caption", at: 1.3 }], // with the first selection
   },
   {
     n: 9, act: "The intelligence layer", title: "Decoding the ingredients.", seconds: 35, built: true,
@@ -309,13 +310,12 @@ export function signAt(beat, t) {
 }
 
 // ---- The studio ---------------------------------------------------------------------------
-// Aisha's six selections in beat 8, each on its own click, after the camera reaches the phone (6.0).
-export const PICK_TIMES = [6.4, 7.6, 8.8, 10.0, 11.2, 12.4];
-export const READY_AT = 13.6; // "See my matches" turns green
+// Aisha's six selections in beat 8, each on its own click; the scene opens on the phone screen.
+export const PICK_TIMES = [1.4, 2.6, 3.8, 5.0, 6.2, 7.4];
+export const READY_AT = 8.6; // "See my matches" turns green
 export function phoneAt(beat, t) {
-  if (beat === 8) {
-    const u = smooth(t / 1.8);
-    return { visible: true, rise: u, count: PICK_TIMES.filter((x) => t >= x).length, ready: t >= READY_AT, t };
+  if (beat === 8) { // the phone is already in place: the scene opens on its screen
+    return { visible: true, rise: 1, count: PICK_TIMES.filter((x) => t >= x).length, ready: t >= READY_AT, t };
   }
   if (beat === 9) return { visible: t < 5, rise: 1, count: PICK_TIMES.length, ready: true, t: t + 25 };
   if (beat === 7) return { visible: false, rise: 0, count: 0, ready: false, t };

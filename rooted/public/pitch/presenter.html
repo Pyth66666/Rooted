@@ -15,12 +15,13 @@
     header .act { color: var(--muted); font-size: 14px; }
     header .clock { margin-left: auto; display: flex; gap: 18px; font-variant-numeric: tabular-nums; font-size: 14px; color: var(--muted); }
     header .clock b { color: var(--ink); font-size: 20px; margin-left: 6px; }
-    main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 46%); gap: 22px; padding: 16px 22px; overflow: hidden; }
-    .notes { overflow: auto; }
-    .notes h1 { margin: 0 0 12px; font-size: 26px; line-height: 1.2; }
+    main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 22px; padding: 14px 22px; overflow: hidden; }
+    .stagecol { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+    .notes { overflow: auto; min-height: 0; flex: 1; border-top: 1px solid var(--line); padding-top: 12px; }
+    .notes h1 { margin: 0 0 8px; font-size: 22px; line-height: 1.2; }
     .notes .cue { font-size: 21px; line-height: 1.55; white-space: pre-line; margin: 0; }
     aside { display: flex; flex-direction: column; gap: 12px; min-height: 0; }
-    .screen { position: relative; aspect-ratio: 16 / 9; width: 100%; background: #15171a; border-radius: 8px; overflow: hidden; display: grid; place-items: center; }
+    .screen { position: relative; aspect-ratio: 16 / 9; width: min(100%, calc(54vh * 16 / 9)); flex: none; background: #15171a; border-radius: 8px; overflow: hidden; display: grid; place-items: center; }
     .screen video, .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
     .screen .tag { position: absolute; left: 10px; top: 8px; z-index: 2; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; background: rgba(0, 0, 0, 0.45); padding: 3px 8px; border-radius: 4px; }
     .screen .start { position: relative; z-index: 1; text-align: center; color: #e8e3d8; padding: 18px; }
@@ -40,7 +41,7 @@
     button.small { padding: 8px 14px; font-size: 14px; }
     .hint { color: var(--muted); font-size: 13px; margin-left: auto; }
     .waiting { color: var(--muted); }
-    @media (max-width: 860px) { main { grid-template-columns: 1fr; overflow: auto; } }
+    @media (max-width: 860px) { main { grid-template-columns: 1fr; overflow: auto; } .screen { width: 100%; } }
   </style>
 </head>
 <body>
@@ -50,21 +51,23 @@
     <span class="clock"><span>This part <b id="inbeat">0:00</b></span><span>Elapsed <b id="elapsed">0:00</b></span><span>Remaining <b id="remaining">5:00</b></span></span>
   </header>
   <main>
+    <div class="stagecol">
+        <div class="screen" id="screen">
+          <span class="tag" id="screen-tag">Audience screen</span>
+          <video id="mirror" autoplay muted playsinline hidden></video>
+          <img id="slide" alt="" hidden>
+          <div class="start" id="mirror-start">
+            <p>See exactly what the audience sees, live.</p>
+            <button class="small" id="mirror-btn" type="button">Show audience screen</button>
+            <p style="margin-top:10px">Then pick the ROOTED pitch window in the list.</p>
+          </div>
+        </div>
     <section class="notes">
       <h1 id="title" class="waiting">Waiting for the presentation…</h1>
       <p class="cue" id="cue">Open /pitch in another window of this browser, put that window on the projector, and keep this one on your laptop. Only this window shows the notes.</p>
     </section>
+    </div>
     <aside>
-      <div class="screen" id="screen">
-        <span class="tag" id="screen-tag">Audience screen</span>
-        <video id="mirror" autoplay muted playsinline hidden></video>
-        <img id="slide" alt="" hidden>
-        <div class="start" id="mirror-start">
-          <p>See exactly what the audience sees, live.</p>
-          <button class="small" id="mirror-btn" type="button">Show audience screen</button>
-          <p style="margin-top:10px">Then pick the ROOTED pitch window in the list.</p>
-        </div>
-      </div>
       <div class="clicks" id="clicks" hidden>
         <div class="k" id="clicks-k">Next click</div>
         <div class="v" id="clicks-v"></div>

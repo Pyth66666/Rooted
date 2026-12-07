@@ -199,7 +199,7 @@ const builtCount = BEATS.filter((b) => b.built).length;
 
 function goTo(next) {
   if (next < 0) return;
-  if (slideAt >= 0) { slideAt = -1; deckEl.classList.remove("show"); document.body.classList.remove("on-deck"); }
+  if (slideAt >= 0) { slideAt = -1; deckEl.classList.remove("show"); document.body.classList.remove("on-deck"); renderFlow(); }
   if (next >= builtCount) {
     if (next < BEATS.length) toast(`Beats ${builtCount + 1}–${BEATS.length} arrive in the next build stage`);
     return;
@@ -270,6 +270,8 @@ function stopsFor(b) {
 }
 // For the presenter: which click of this beat we are on, and what the next one shows.
 function clickInfo() {
+  const fl = slideAt >= 0 ? SLIDES[slideAt].flow : null;
+  if (fl) return { done: flowStep, total: fl.length, next: fl[flowStep] ?? null };
   if (slideAt >= 0 || !started) return null;
   return { done: stopIx, total: stops.length, next: stops[stopIx]?.label ?? null };
 }
@@ -406,7 +408,7 @@ function renderNotes(force) {
   presenter?.postMessage({
     type: "state", started, label: $("n-beat").textContent, title: b.title, act: b.act, cue: b.cue,
     next: $("n-next").textContent, inBeat: $("n-time").textContent, elapsed: fmt(elapsed),
-    remaining: fmt(TOTAL_SECONDS - elapsed), warn: warn.textContent, level, slide: sl ? sl.src : null,
+    remaining: fmt(TOTAL_SECONDS - elapsed), warn: warn.textContent, level, slide: sl && !sl.flow ? sl.src : null,
     clicks: clickInfo(),
   });
 }
@@ -450,7 +452,7 @@ const SLIDES = [
   // Speaker notes copied word for word from the CIP Spark draft deck.
   {"title": "Executive summary", "speaker": "Ming Ming", "cue": "Rooted is building the intelligence layer for personalised haircare, which we have developed the MVP.\nFor retailers and pharmacies, we help them deliver personalised shopping experiences and better understand their customers.\nFor consumers, we match their hair concerns with suitable products through evidence-led recommendations.\nMore importantly, these insights allow us to identify underserved needs and eventually develop our own science-backed haircare products."},
   {"title": "Market opportunity", "speaker": "Ming Ming", "cue": "Malaysia's haircare market is estimated at RM1.7 billion, with shampoo representing an estimated RM765 million opportunity.\nHowever, we are taking a bottom-up approach.\nOur initial annual revenue target is RM60,000, based on securing one retail partner and acquiring 100 paying consumers.\nThis gives us a focused and measurable starting point."},
-  {"title": "How Rooted works: B2B and B2C", "speaker": "Adief", "cue": "So, how does Rooted's technology actually work?\nOur intelligence engine combines three key data layers: consumer intelligence, scientific knowledge and product intelligence.\nWhen consumers complete an assessment, our engine identifies suitable ingredients, matches them with available products and explains the science behind each recommendation.\nWhat makes this technology scalable is that the same engine serves two markets.\nFor B2B, we integrate with retailers' existing product catalogues, enabling personalised recommendations online or in-store.\nFor B2C, consumers access Rooted directly to discover products suited to their individual needs.\nWith consent, both channels feed consumer insights back into our engine, helping us continuously refine our recommendations.\nOne intelligence engine, two market applications, and a continuous learning loop."},
+  {"title": "How Rooted works: B2B and B2C", "speaker": "Adief", "flow": ["B2B: Shampoo Advisor in store", "B2C: Scan a product", "The learning loop"], "cue": "So, how does Rooted's technology actually work?\nOur intelligence engine combines three key data layers: consumer intelligence, scientific knowledge and product intelligence.\nWhen consumers complete an assessment, our engine identifies suitable ingredients, matches them with available products and explains the science behind each recommendation.\nWhat makes this technology scalable is that the same engine serves two markets.\nFor B2B, we integrate with retailers' existing product catalogues, enabling personalised recommendations online or in-store.\nFor B2C, consumers access Rooted directly to discover products suited to their individual needs.\nWith consent, both channels feed consumer insights back into our engine, helping us continuously refine our recommendations.\nOne intelligence engine, two market applications, and a continuous learning loop."},
   {"title": "How Rooted works: our own products", "speaker": "Adief", "cue": "The second opportunity comes from what we learn through the platform.\nFor example, if consumers with sensitive scalps repeatedly report dissatisfaction with existing anti-hair-fall products, this signals a potential market gap.\nWe can validate that need and work with universities and formulation partners to develop a targeted solution.\nInstead of developing products and searching for customers, we identify customer needs before developing products."},
   {"title": "Go-to-market strategy", "speaker": "Adief", "cue": "Our 18-month roadmap is structured into four phases: Build, Pilot, Prove and Commercialise.\nWe begin by developing our intelligence engine and securing our first retail pilot partner.\nNext, we deploy the platform, onboard users and collect real consumer insights.\nWe then refine our recommendations, validate consumer demand and identify unmet product needs.\nFinally, we focus on commercial readiness, expanding retail partnerships and developing our first formulation prototype.\nOur goal is to prove technical feasibility, consumer demand and commercial viability."},
   {"title": "Roadmap", "speaker": "Adief", "cue": "By month 18, we aim to deliver a commercially ready platform, secure one retail pilot, collect 300–500 consumer profiles, validate one unmet product need and build a pipeline of two additional retail partners."},
@@ -463,8 +465,47 @@ const deckImgs = [$("deck-a"), $("deck-b")];
 let deckFront = 0;
 SLIDES.forEach((s) => { const im = new Image(); im.src = s.src; }); // preload, so no slide arrives blank
 
-function showSlide(i) {
+// The live B2B/B2C scene: the real MVP in a store kiosk and on a phone, revealed click by click.
+const flowEl = $("flow");
+let flowStep = 0;
+function loadFlowFrames() {
+  for (const f of flowEl.querySelectorAll("iframe[data-src]")) { f.src = f.dataset.src; f.removeAttribute("data-src"); }
+}
+function fitDevices() {
+  const big = flowEl.querySelector(".device.big");
+  for (const d of flowEl.querySelectorAll(".device")) {
+    const w = +d.dataset.w, h = +d.dataset.h;
+    const sc = d === big ? Math.min((innerHeight * 0.86) / h, (innerWidth * 0.8) / w)
+      : d.classList.contains("phone") ? Math.min((innerHeight * 0.6) / h, (innerWidth * 0.17) / w)
+      : Math.min((innerHeight * 0.6) / h, (innerWidth * 0.21) / w);
+    d.style.setProperty("--w", w); d.style.setProperty("--h", h); d.style.setProperty("--s", sc.toFixed(4));
+  }
+}
+function zoomDevice(d) {
+  const on = d && !d.classList.contains("big");
+  for (const x of flowEl.querySelectorAll(".device")) x.classList.toggle("big", on && x === d);
+  flowEl.classList.toggle("zoomed", on);
+  fitDevices();
+}
+function renderFlow() {
+  const on = slideAt >= 0 && !!SLIDES[slideAt].flow;
+  flowEl.classList.toggle("show", on);
+  flowEl.dataset.step = on ? flowStep : 0;
+  if (!on) zoomDevice(null);
+}
+addEventListener("resize", fitDevices);
+fitDevices();
+flowEl.addEventListener("click", (e) => {
+  const z = e.target.closest(".device-zoom");
+  if (z) zoomDevice(z.closest(".device"));
+  else if (flowEl.classList.contains("zoomed") && !e.target.closest(".device")) zoomDevice(null);
+});
+
+function showSlide(i, fromAfter = false) {
   slideAt = i;
+  flowStep = fromAfter && i >= 0 && SLIDES[i].flow ? SLIDES[i].flow.length : 0;
+  if (i >= 0) loadFlowFrames(); // ready before the scene comes up
+  renderFlow();
   deckEl.classList.toggle("show", i >= 0);
   document.body.classList.toggle("on-deck", i >= 0);
   if (i < 0) { showBeat(); return; }
@@ -485,9 +526,13 @@ function showSlide(i) {
 // One step forward or back through the film, then the slides.
 function step(dir) {
   if (slideAt >= 0) {
+    const fl = SLIDES[slideAt].flow;
+    if (fl && flowEl.classList.contains("zoomed")) return zoomDevice(null);
+    if (fl && dir > 0 && flowStep < fl.length) { flowStep++; renderFlow(); return renderNotes(true); }
+    if (fl && dir < 0 && flowStep > 0) { flowStep--; renderFlow(); return renderNotes(true); }
     const next = slideAt + dir;
     if (next >= SLIDES.length) return toast("End of the pitch");
-    return showSlide(next);
+    return showSlide(next, dir < 0);
   }
   if (dir > 0 && releaseStop()) return;
   if (dir > 0 && index === builtCount - 1) return showSlide(0);
@@ -518,7 +563,7 @@ addEventListener("keydown", (e) => {
   if (k === "ArrowLeft" || k === "PageUp") { e.preventDefault(); if (started) step(-1); }
 });
 addEventListener("click", (e) => {
-  if (e.button !== 0 || e.target.closest("#notes")) return;
+  if (e.button !== 0 || e.target.closest("#notes, #flow .device, #flow .device-zoom") || flowEl.classList.contains("zoomed")) return;
   started ? step(1) : begin();
 });
 
@@ -526,7 +571,7 @@ addEventListener("click", (e) => {
 // back, a tap anywhere else goes forward. The touch handles it, so the click that follows is dropped.
 let touchFrom = null;
 addEventListener("touchstart", (e) => {
-  if (e.touches.length !== 1 || e.target.closest("#notes")) { touchFrom = null; return; }
+  if (e.touches.length !== 1 || e.target.closest("#notes, #flow .device, #flow .device-zoom") || flowEl.classList.contains("zoomed")) { touchFrom = null; return; }
   const t = e.touches[0];
   touchFrom = { x: t.clientX, y: t.clientY, at: performance.now() };
 }, { passive: true });
