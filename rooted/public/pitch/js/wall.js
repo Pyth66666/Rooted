@@ -1,6 +1,6 @@
 // Act 02: the shampoo wall in the hair care bay. Thirty unbranded bottles with price
 // tags, four yellow claim tags, and four bottles that can leave the shelf (beat 6).
-// Bottles are instanced by shape; the four floaters are separate meshes so they can fade.
+// Bottles are instanced by shape; the three floaters are separate meshes so they can fade.
 import * as THREE from "/pitch/vendor/three.module.js";
 
 const FLOOR_Y = 0.12;
@@ -43,7 +43,6 @@ export const PICKS = [
 export const SHORTCUTS = [
   { text: "Nice packaging", product: 12 },
   { text: "Good reviews", product: 5 },
-  { text: "A friend swore by it", product: 18 },
   { text: "Clinically proven", product: 3 },
 ];
 

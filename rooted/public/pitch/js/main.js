@@ -5,7 +5,7 @@ import * as THREE from "/pitch/vendor/three.module.js";
 import { RoomEnvironment } from "/pitch/vendor/RoomEnvironment.js";
 import {
   BEATS, beatByN, TOTAL_SECONDS, aishaAt, doorsAt, claimAt, lookFor, floaterAt, FLOAT, spaceFor, FOLD_AT,
-  wallAt, signAt, phoneAt, bottleAt, lineAt, engineAt,
+  wallAt, signAt, phoneAt, bottleAt, lineAt, engineAt, SPOT_TIMES, LINE_TIMES,
 } from "/pitch/js/beats.js";
 import { buildWorld, FLOOR_Y } from "/pitch/js/scene.js";
 import { createSound } from "/pitch/js/sound.js";
@@ -213,6 +213,7 @@ function goTo(next) {
   index = next;
   beatStart = now();
   folded = false;
+  armBeat();
   // Moving into a different world can't fly: cut (the beats are built so the cut lands on ivory).
   const crossing = spaceNow() !== prevSpace;
   if (reducedMotion || jump) { fade(); blendSeconds = 0; snapLook = true; } else if (crossing) { blendSeconds = 0; snapLook = true; } else blendSeconds = 1.6;
@@ -227,6 +228,7 @@ function begin() {
   timerStart = now();
   beatStart = now();
   index = 0;
+  armBeat();
   document.body.classList.add("started");
   showBeat();
 }
@@ -234,19 +236,62 @@ function begin() {
 // The film plays faster than the clock: every camera move, cue and headline is scaled by PACE.
 const PACE = new URLSearchParams(location.search).has("slow") ? 1 : 1.4;
 const realBeatTime = () => (started ? now() - beatStart : 0);
-const beatTime = () => realBeatTime() * PACE;
+
+// ---- The presenter sets the pace: every pop-up waits for a click ----------------------------
+// Each beat's pop-ups (cues, headlines, claim tags, spotlights, ingredient lines, the fold) are
+// stops on its clock. The clock runs up to just before the next stop and holds there; a click
+// releases it. Pop-ups within GROUP seconds of each other arrive on one click; after one, the
+// clock runs SETTLE more seconds so its animation finishes, then holds again.
+const GROUP = 1.0, SETTLE = 1.6, CATCH_UP = 0.5; // beat-seconds, beat-seconds, real seconds
+function stopsFor(b) {
+  const t = (b.cues ?? []).map((c) => c.at);
+  if (b.headline) for (const p of b.headline.parts ?? [{ delay: b.headline.delay ?? 0 }]) t.push(p.delay);
+  if (b.n === 4) t.push(...b.claimTimes);
+  if (b.n === 6) t.push(...SPOT_TIMES);
+  if (b.n === 7) t.push(FOLD_AT);
+  if (b.n === 9) t.push(...LINE_TIMES);
+  t.sort((x, y) => x - y);
+  const groups = [];
+  for (const x of t) if (!groups.length || x - groups.at(-1).at > GROUP) groups.push({ at: x, last: x }); else groups.at(-1).last = x;
+  return groups;
+}
+let stops = [], stopIx = 0, cap = Infinity;
+let playFrom = 0, playStart = 0, rushTo = 0, rate = PACE;
+function armBeat() {
+  stops = CAPTURE ? [] : stopsFor(BEATS[index]); // the deck exporter steps the clock itself
+  stopIx = 0;
+  playFrom = 0; playStart = now(); rushTo = 0; rate = PACE;
+  cap = stops.length ? stops[0].at - 0.01 : Infinity;
+}
+// Release the next stop. A pop-up still some way ahead is reached quickly, so a click feels instant.
+function releaseStop() {
+  if (!started || stopIx >= stops.length) return false;
+  const s = stops[stopIx++], next = stops[stopIx];
+  playFrom = beatTime(); playStart = now();
+  const gap = s.at - playFrom;
+  rushTo = gap > 0 ? s.at : playFrom;
+  rate = gap > 0 ? Math.max(PACE, gap / CATCH_UP) : PACE;
+  cap = next ? Math.min(s.last + SETTLE, next.at - 0.01) : Infinity;
+  return true;
+}
+function beatTime() {
+  if (!started) return 0;
+  const real = now() - playStart;
+  const rushFor = (rushTo - playFrom) / rate; // real seconds spent catching up
+  const t = real < rushFor ? playFrom + real * rate : rushTo + (real - rushFor) * PACE;
+  return Math.min(t, cap);
+}
 const spaceNow = () => spaceFor(started ? BEATS[index].n : 1, beatTime(), folded);
 
 // ---- Overlays ------------------------------------------------------------------------
 const headline = $("headline");
 const persona = $("persona");
 const scrim = $("scrim");
-let headlineTimers = [];
+let headlineParts = [];
 
 // A headline is one or more parts; each part's words rise in turn at its own delay.
 function setHeadline(cfg) {
-  headlineTimers.forEach(clearTimeout);
-  headlineTimers = [];
+  headlineParts = [];
   headline.classList.remove("show");
   scrim.classList.remove("show");
   headline.innerHTML = "";
@@ -262,13 +307,18 @@ function setHeadline(cfg) {
       return w;
     });
     if (pi < parts.length - 1) headline.append(document.createElement("br"));
-    const delay = reducedMotion ? Math.min(part.delay, 0.3 + pi * 1.5) : part.delay;
-    headlineTimers.push(setTimeout(() => {
-      headline.classList.add("show");
-      if (cfg.scrim) scrim.classList.add("show");
-      words.forEach((w) => w.classList.add("in"));
-    }, (delay / PACE) * 1000));
+    headlineParts.push({ at: part.delay, words, scrim: !!cfg.scrim, shown: false });
   });
+}
+function updateHeadline(bt) {
+  if (!started || slideAt >= 0) return;
+  for (const p of headlineParts) {
+    if (p.shown || bt < p.at) continue;
+    p.shown = true;
+    headline.classList.add("show");
+    if (p.scrim) scrim.classList.add("show");
+    p.words.forEach((w) => w.classList.add("in"));
+  }
 }
 
 function showBeat() {
@@ -277,7 +327,7 @@ function showBeat() {
   headline.dataset.place = b.headline?.place ?? "bottom";
   headline.classList.toggle("thought", !!b.headline?.italic);
   headline.dataset.tone = b.headline?.tone ?? "light";
-  persona.classList.toggle("show", !!b.persona);
+  persona.classList.toggle("street", b.persona === "street");
   renderDots();
   renderNotes(true);
 }
@@ -419,6 +469,7 @@ function step(dir) {
     if (next >= SLIDES.length) return toast("End of the pitch");
     return showSlide(next);
   }
+  if (dir > 0 && releaseStop()) return;
   if (dir > 0 && index === builtCount - 1) return showSlide(0);
   goTo(index + dir);
 }
@@ -487,7 +538,7 @@ function floatHome(k, out) {
 }
 function floatSpot(k, out) {
   const [cx, cy, cz] = FLOAT.centre;
-  const o = k - 1.5;
+  const o = k - (wall.floaters.length - 1) / 2; // centred however many there are
   const back = -o * o * 0.035; // the outer two sit a little nearer the camera
   return out.set(
     cx + FLOAT.right[0] * o * FLOAT.spacing + FLOAT.forward[0] * back,
@@ -749,6 +800,7 @@ function frame() {
   const beat = BEATS[index];
   const n = started ? beat.n : 1;
   const bt = beatTime();
+  updateHeadline(bt);
   sound.update(n, bt, dt, started);
 
   // Beat 7 folds the shop away: render one last shop frame, capture it, then switch worlds.

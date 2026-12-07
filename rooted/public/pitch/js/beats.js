@@ -24,7 +24,7 @@ function orbit(c, r, a0, a1, camY, lookY, n = 5) {
 const ALL_BEATS = [
   {
     n: 1, act: "The ordinary decision", title: "Let's go buy a shampoo.", seconds: 15, built: true,
-    cue: "Imagine walking into a pharmacy because you need a shampoo. Seems simple enough, right?",
+    cue: "Imagine walking into a pharmacy because you need a shampoo. Seems simple enough, right? Meet Aisha. She's looking for a shampoo that suits her hair concerns, sensitive scalp and budget.",
     // Across the street at dusk, then a slow dolly towards the entrance.
     camera: {
       duration: 14,
@@ -34,9 +34,11 @@ const ALL_BEATS = [
     },
     // Top of frame: Aisha walks along the pavement in the lower third.
     headline: { text: "Let's go buy a shampoo.", delay: 1.2, place: "top" },
+    persona: "street", // Aisha's card, low and wide over the road, so it hides neither her nor the shop
+    cues: [{ id: "persona", at: 3.0 }], // on its own click, after the headline
   },
   {
-    n: 2, act: "The ordinary decision", title: "Meet Aisha.", seconds: 15, built: true,
+    n: 2, act: "The ordinary decision", title: "Meet Aisha.", seconds: 15, built: true, cut: true, // folded into beat 1: Aisha's card now appears on the street
     cue: "Meet Aisha. She's looking for a shampoo that suits her hair concerns, sensitive scalp and budget.",
     // The doors slide open; the camera follows her through them.
     camera: {
@@ -58,7 +60,7 @@ const ALL_BEATS = [
   },
   {
     n: 4, act: "The information gap", title: "Too many choices.", seconds: 30, built: true,
-    cutIn: true, // arrives through a quick fade from beat 2, now that the aisle walk is gone
+    cutIn: true, // arrives through a quick fade from beat 1, now that the doors and aisle walk are gone
     cue: "Once she reaches the aisle, she faces dozens of choices. Every bottle promises something. Anti-hair fall, clinically proven, biotin, keratin. But how does she know which one is actually right for her?",
     // Straight onto the shampoo wall (the over-the-shoulder opener is cut), a slow lateral move, then a freeze.
     camera: {
@@ -75,14 +77,14 @@ const ALL_BEATS = [
     cue: "This is more than a shopping problem. Consumers face real hair concerns while navigating a market filled with claims that can be difficult to evaluate.",
     // The camera has stopped where beat 4 froze. The wall loses its colour.
     camera: { duration: 1, still: true, pos: [[-0.92, 1.5, -21.95]], look: [[1.4, 1.25, -21.55]] },
-    cues: [{ id: "stats", at: 0 }, { id: "stat-1", at: 2.2 }, { id: "stat-2", at: 9 }, { id: "stats-note", at: 2.2 }],
+    cues: [{ id: "stats", at: 0 }, { id: "stat-1", at: 0.5 }, { id: "stat-2", at: 1.6 }, { id: "stats-note", at: 1.6 }], // both figures up within ~1 s of the click
   },
   {
     n: 6, act: "The information gap", title: "Trial and error.", seconds: 25, built: true,
     cue: "Consumers often rely on packaging, reviews, recommendations or marketing claims. But these signals alone don't tell them whether a product suits their individual needs.",
-    // A slow orbit around four bottles that have left the shelf.
+    // A slow orbit around three bottles that have left the shelf.
     camera: { duration: 24, ...orbit([0.3, 1.47, -21.75], 1.32, 196, 232, 1.52, 1.43) },
-    headline: { text: "Choosing shampoo shouldn't be guesswork.", delay: 16.6, scrim: true },
+    headline: { text: "Choosing shampoo shouldn't be guesswork.", delay: 13.6, scrim: true }, // just after the third bottle fades
   },
   {
     n: 7, act: "The intelligence layer", title: "Discover ROOTED.", seconds: 20, built: true,
@@ -90,13 +92,13 @@ const ALL_BEATS = [
     // Back on the shop floor: the lights return, the ROOTED sign lights up, the camera pushes in,
     // then the page folds away into the ivory digital space.
     camera: {
-      duration: 6,
+      duration: 3.2, // quick: straight round to the kiosk screen
       pos: [[-0.51, 1.52, -22.79], [-0.98, 1.56, -21.2], [-0.62, 1.5, -18.5], [-0.02, 1.34, -18.28]],
       look: [[0.3, 1.43, -21.75], [1.2, 1.3, -20.6], [0.95, 1.2, -19.62], [0.95, 1.22, -19.62]],
-      after: { at: 8.5, duration: 10, pos: [st(0, 1.6, 4.4), st(0, 1.52, 3.5)], look: [st(0, 1.48, 0), st(0, 1.45, 0)] },
+      after: { at: 4.4, duration: 10, pos: [st(0, 1.6, 4.4), st(0, 1.52, 3.5)], look: [st(0, 1.48, 0), st(0, 1.45, 0)] },
     },
-    foldAt: 8.5,
-    cues: [{ id: "reveal", at: 9.4 }],
+    foldAt: 4.4,
+    cues: [{ id: "reveal", at: 5.3 }],
   },
   {
     n: 8, act: "The intelligence layer", title: "Understanding the consumer.", seconds: 25, built: true,
@@ -220,7 +222,7 @@ export function claimAt(k, beat, t) {
 
 // ---- Which world the camera is in --------------------------------------------------------
 // "store" is the pharmacy, "studio" the ivory digital space. Beat 7 folds from one to the other.
-export const FOLD_AT = 8.5; // the kiosk push-in ends at 6 s and holds on the question screen
+export const FOLD_AT = 4.4; // the kiosk push-in ends at 3.2 s and holds briefly on the question screen
 export const RETURN_AT = 22; // beat 13 goes back to the shop for the close
 export const LEAVE_STUDIO = 1.2; // beat 10 goes back to the shop once the studio is all ivory
 export function spaceFor(beat, t, folded) {
@@ -261,7 +263,7 @@ export function lookFor(beat, t, space = spaceFor(beat, t, t >= FOLD_AT)) {
   }
   if (beat === 7 && space === "store") {
     // The lights come back on.
-    const u = smooth(t / 1.6);
+    const u = smooth(t / 1.0);
     return { sat: 0.6 + 0.4 * u, bright: 1, hemi: 0.25 + 0.9 * u, interior: 0.15 + 0.85 * u, fog: fogBetween(DARK_FOG, STORE_FOG, u), spot: 0 };
   }
   if (beat === 10) {
@@ -301,8 +303,8 @@ export function signAt(beat, t) {
   if (beat < 7) return { visible: false, glow: 0 };
   if (beat > 7) return { visible: true, glow: 1 };
   // It switches on a moment after the room lights, with a short fluorescent flicker.
-  const on = clamp01((t - 1.2) / 0.6);
-  const flicker = t > 1.2 && t < 1.7 ? (Math.sin(t * 61) > 0.2 ? 1 : 0.25) : 1;
+  const on = clamp01((t - 0.6) / 0.5);
+  const flicker = t > 0.6 && t < 1.1 ? (Math.sin(t * 61) > 0.2 ? 1 : 0.25) : 1;
   return { visible: true, glow: on * flicker };
 }
 
@@ -341,11 +343,11 @@ export function engineAt(beat, t) {
   return { visible: false, core: 0, ring: 0, streams: [0, 0, 0], converge: 0, flow: 0 };
 }
 
-// The four bottles of beat 6. Each lifts off the shelf, is lit in turn, then fades away.
+// The three bottles of beat 6. Each lifts off the shelf, is lit in turn, then fades away.
 const LIFT = [0.3, 3.0];
 // Where they float: a shallow arc across the camera's view, around the orbit centre.
 export const FLOAT = { centre: [0.3, 1.3, -21.75], right: [-0.27, 0.96], forward: [0.96, 0.27], spacing: 0.34, scale: 1.25 };
-export const SPOT_TIMES = [3.6, 6.6, 9.6, 12.6]; // when each bottle gets its spotlight
+export const SPOT_TIMES = [3.6, 6.6, 9.6]; // when each bottle gets its spotlight
 const SPOT_HOLD = 2.4, FADE = 0.9;
 export function floaterAt(k, beat, t) {
   if (beat !== 6) return { lift: 0, lit: 0, gone: 0 };

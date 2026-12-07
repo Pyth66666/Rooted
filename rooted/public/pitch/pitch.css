@@ -67,9 +67,9 @@ body:not(.ready) #cover .cover-hint { visibility: hidden; }
   background: linear-gradient(to top, rgba(14, 15, 16, 0.8), rgba(14, 15, 16, 0.55) 60%, transparent);
   min-height: 62vh; opacity: 0; transition: opacity 0.6s var(--exit);
 }
-#stats.show { opacity: 1; transition: opacity 1.6s var(--enter); }
+#stats.show { opacity: 1; transition: opacity 0.6s var(--enter); }
 .stat { opacity: 0; transform: translateY(18px); transition: opacity 0.5s var(--exit), transform 0.5s var(--exit); }
-.stat.show { opacity: 1; transform: none; transition: opacity 0.7s var(--enter), transform 0.8s var(--enter); }
+.stat.show { opacity: 1; transform: none; transition: opacity 0.4s var(--enter), transform 0.5s var(--enter); }
 .stat-figure {
   font-family: var(--serif); font-weight: 400; font-size: clamp(72px, 9vw, 168px); line-height: 0.95; letter-spacing: -0.03em;
   font-variant-numeric: lining-nums; padding-bottom: 22px; border-bottom: 1px solid rgba(246, 242, 233, 0.35); margin-bottom: 18px;
@@ -79,7 +79,7 @@ body:not(.ready) #cover .cover-hint { visibility: hidden; }
   grid-column: 1 / -1; margin-top: 4vh; font-size: 14px; color: #b9b4a9;
   opacity: 0; transition: opacity 0.5s var(--exit);
 }
-#stats-note.show { opacity: 1; transition: opacity 1.2s var(--enter) 0.6s; }
+#stats-note.show { opacity: 1; transition: opacity 0.6s var(--enter) 0.2s; }
 .notes-open #stats { padding-bottom: calc(15vh + 96px); }
 
 /* Labels pinned to 3D points: main.js moves the element, .inner sets the offset */
@@ -111,6 +111,13 @@ body:not(.ready) #cover .cover-hint { visibility: hidden; }
 #persona ul { list-style: none; padding: 0; font-size: 18px; line-height: 1.75; }
 #persona li { display: flex; gap: 12px; align-items: baseline; }
 #persona li::before { content: ""; flex: none; width: 14px; height: 1px; background: var(--sage); transform: translateY(-5px); }
+
+/* Beat 1: the same card, wide and low over the road, after the headline has landed */
+#persona.street { top: auto; bottom: 9vh; right: 5vw; width: auto; max-width: 62vw; padding: 22px 30px; display: grid; grid-template-columns: auto auto; column-gap: 34px; align-items: center; transform: translateY(12px); }
+#persona.street .persona-note { grid-column: 1 / -1; padding-bottom: 12px; margin-bottom: 4px; }
+#persona.street h3 { font-size: 46px; margin: 8px 0 0; }
+#persona.street ul { margin: 8px 0 0; display: grid; grid-template-columns: auto auto; column-gap: 30px; font-size: 17px; line-height: 1.7; }
+#persona.street.show { transform: none; transition: opacity 0.6s var(--enter), transform 0.7s var(--enter); }
 
 /* Progress dots */
 #dots { position: fixed; left: 50%; bottom: 26px; z-index: 6; display: flex; gap: 10px; transform: translateX(-50%); opacity: 0; transition: opacity 1s; }
@@ -164,6 +171,7 @@ body[data-warn="3"]::after { background: #d66650; opacity: 0.7; }
 @media (prefers-reduced-motion: reduce) {
   #headline .word { transform: none; transition: opacity 0.8s ease; }
   #persona, #persona.show { transform: translateY(-50%); }
+  #persona.street, #persona.street.show { transform: none; }
   .grain { animation: none; }
 }
 
