@@ -16,6 +16,7 @@ import type { MatchResult } from "@/lib/match";
 import { CATALOGUE_COUNT, CATALOGUE_CHECKED, CATALOGUE_RETAILER, ALL_COUNT, ALL_RETAILERS } from "@/lib/catalogue-meta";
 import type { ShampooPick } from "@/lib/advisor";
 import { getPendingScan, subscribePendingScan, scanForMatch, knownText, type PendingScan } from "@/lib/pending-scan";
+import { isPitchDemo, DEMO_ANSWERS, DEMO_QUESTION, DEMO_SCAN } from "@/lib/pitch-demo";
 
 // Resolves once the background label scan (if any) has finished.
 function scanSettled() {
@@ -59,17 +60,31 @@ export default function ShampooAdvisor() {
   const [error, setError] = useState("");
   const [hydrated, setHydrated] = useState(false);
   const [scanRequested, setScanRequested] = useState(false);
+  // Inside /pitch (?demo=pitch): one question, then straight to the result. Nothing is saved.
+  const [demo, setDemo] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   // A label being read in the background: the questions open straight away.
   const pending = useSyncExternalStore(subscribePendingScan, getPendingScan, noScan);
   const notShampoo = mode === "scan" && pending?.status === "done" && !pending.shampoo;
 
-  useEffect(() => { if (hydrated && phase !== "intro") heading.current?.focus({ preventScroll: true }); }, [phase, step, hydrated]);
+  useEffect(() => {
+    if (hydrated && phase !== "intro") heading.current?.focus({ preventScroll: true });
+    if (phase === "results") window.scrollTo({ top: 0 }); // the result opens at its top, score first
+  }, [phase, step, hydrated]);
 
   // Restore the draft and, in scan mode, the scanned product.
   useEffect(() => {
     const timer = setTimeout(() => {
       const scanMode = new URLSearchParams(location.search).get("check") === "scan";
+      if (isPitchDemo()) {
+        setDemo(true);
+        setAnswers(DEMO_ANSWERS);
+        setStep(QUESTIONS.findIndex((x) => x.key === DEMO_QUESTION));
+        setPhase("questions");
+        if (scanMode) { setScanned(DEMO_SCAN); setMode("scan"); }
+        setHydrated(true);
+        return;
+      }
       try {
         const raw = localStorage.getItem(STORAGE);
         if (raw) {
@@ -100,9 +115,9 @@ export default function ShampooAdvisor() {
     return () => clearTimeout(timer);
   }, []);
   useEffect(() => {
-    if (!hydrated) return;
+    if (!hydrated || demo) return;
     try { localStorage.setItem(STORAGE, JSON.stringify({ answers, step, phase: phase === "results" ? "review" : phase, version: ADVISOR_VERSION })); } catch { /* storage unavailable */ }
-  }, [answers, step, phase, hydrated]);
+  }, [answers, step, phase, hydrated, demo]);
 
   const complete = Boolean(parseAdvisorAnswers(answers));
   const q = QUESTIONS[step];
@@ -145,6 +160,7 @@ export default function ShampooAdvisor() {
     } catch (e) { setError(e instanceof Error ? e.message : "Please try again."); } finally { setLoading(false); }
   }
   function restart() {
+    if (demo) { setAnswers(DEMO_ANSWERS); setPicks([]); setScan(null); go("questions"); return; }
     setAnswers(EMPTY_ANSWERS); setPicks([]); setScan(null); go("intro", 0);
     try { localStorage.removeItem(STORAGE); ["v1", "v2", "v3"].forEach((v) => localStorage.removeItem(`rooted_advisor_draft_${v}`)); } catch { /* no storage */ }
   }
@@ -178,9 +194,9 @@ export default function ShampooAdvisor() {
     {mode === "scan" && pending && (phase === "questions" || phase === "review") && <ScanStatus scan={pending} />}
 
     {phase === "questions" && <div className="mx-auto max-w-3xl">
-      <div className="mb-6 flex items-center justify-between gap-4"><span className="text-xs font-semibold uppercase tracking-[.2em] text-earth">{mode === "scan" ? "Scan check" : "Shampoo advisor"} · {q.section}</span><button onClick={() => go("intro")} className="text-sm text-muted underline underline-offset-4">Cancel</button></div>
-      <div className="mb-3 h-2 overflow-hidden rounded-full bg-sage/15"><div className="h-full rounded-full bg-sage transition-all" style={{ width: `${((step + 1) / QUESTIONS.length) * 100}%` }} /></div>
-      <p className="text-sm text-muted">Question {step + 1} of {QUESTIONS.length}</p>
+      <div className="mb-6 flex items-center justify-between gap-4"><span className="text-xs font-semibold uppercase tracking-[.2em] text-earth">{mode === "scan" ? "Scan check" : "Shampoo advisor"} · {q.section}</span>{!demo && <button onClick={() => go("intro")} className="text-sm text-muted underline underline-offset-4">Cancel</button>}</div>
+      <div className="mb-3 h-2 overflow-hidden rounded-full bg-sage/15"><div className="h-full rounded-full bg-sage transition-all" style={{ width: demo ? "100%" : `${((step + 1) / QUESTIONS.length) * 100}%` }} /></div>
+      <p className="text-sm text-muted">{demo ? "Question 1 of 1" : `Question ${step + 1} of ${QUESTIONS.length}`}</p>
       <h1 ref={heading} tabIndex={-1} className="mb-2 mt-2 font-serif text-3xl leading-tight text-forest outline-none sm:text-5xl">{q.title}</h1>
       <p className="mb-6 text-sm text-muted">{q.multi ? "Choose all that apply." : "Choose one."}</p>
       <div className="rounded-[1.5rem] border border-sage/15 bg-cream/50 p-4 sm:p-7">
@@ -197,9 +213,12 @@ export default function ShampooAdvisor() {
           <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:items-start"><div className="w-full max-w-xs shrink-0 rounded-xl bg-cream/70 p-2"><HelpArt q={q.key} /></div><ol className="list-decimal space-y-2 pl-5 leading-relaxed text-charcoal">{q.help.map((h) => <li key={h}>{h}</li>)}</ol></div>
         </details>
         <div className="mt-5 flex items-center justify-between border-t border-sage/15 pt-5">
-          <button onClick={() => step === 0 ? go("intro") : go("questions", step - 1)} className="min-h-11 text-sm text-forest underline">Back</button>
-          <button disabled={!isAnswered(q, answers)} onClick={() => step === QUESTIONS.length - 1 ? go("review") : go("questions", step + 1)} className="min-h-11 rounded-full bg-forest px-7 text-sm font-semibold text-ivory disabled:opacity-40">{step === QUESTIONS.length - 1 ? "Review answers" : "Next"} →</button>
+          {demo ? <span /> : <button onClick={() => step === 0 ? go("intro") : go("questions", step - 1)} className="min-h-11 text-sm text-forest underline">Back</button>}
+          {demo
+            ? <button disabled={!isAnswered(q, answers) || loading} onClick={submit} className="min-h-11 rounded-full bg-forest px-7 text-sm font-semibold text-ivory disabled:opacity-40">{loading ? "Working it out…" : mode === "scan" ? "Check my shampoo" : "See my matches"} →</button>
+            : <button disabled={!isAnswered(q, answers)} onClick={() => step === QUESTIONS.length - 1 ? go("review") : go("questions", step + 1)} className="min-h-11 rounded-full bg-forest px-7 text-sm font-semibold text-ivory disabled:opacity-40">{step === QUESTIONS.length - 1 ? "Review answers" : "Next"} →</button>}
         </div>
+        {demo && error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}
       </div>
     </div>}
 
@@ -219,7 +238,7 @@ export default function ShampooAdvisor() {
       <div className="mt-8 grid items-start gap-5 md:grid-cols-2">{picks.map((p, i) => <ShampooCard key={p.id} product={p} index={i} />)}</div>
       {picks.length === 0 && <div className="mt-8 rounded-2xl bg-cream p-7"><h2 className="font-serif text-2xl text-forest">Nothing fits all your filters</h2><p className="mt-2 text-sm text-muted">Your budget, ingredient or fragrance choices rule out every product in this catalogue. Keep any sensitivity restriction; you could widen your budget or ask a pharmacist.</p></div>}
       {notes.length > 0 && <section className="mt-10 rounded-2xl border border-sage/20 bg-white/70 p-6"><h2 className="font-serif text-2xl text-forest">Good to know</h2><ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-charcoal">{notes.map((n) => <li key={n}>{n}</li>)}</ul></section>}
-      <Actions onEdit={() => go("review")} onRestart={restart} />
+      <Actions onEdit={() => go(demo ? "questions" : "review")} onRestart={restart} />
       <AdvisorAccount answers={answers} />
       <p className="mt-10 text-xs leading-relaxed text-muted">Cosmetic guidance only. Persistent or severe scalp symptoms deserve advice from a qualified healthcare professional. Your answers stay on this device; clear them with Start over, especially on a shared device.</p>
     </div>}
@@ -246,7 +265,7 @@ export default function ShampooAdvisor() {
         {scan.alternatives.length > 0 && <details className="mt-4"><summary className="cursor-pointer text-sm font-semibold text-forest">See the options that score higher</summary><div className="mt-5 grid items-start gap-5 md:grid-cols-3">{scan.alternatives.map((p, i) => <ShampooCard key={p.id} product={p} index={i} showRetailer />)}</div></details>}
       </div>}
       <Link href="/?view=scan" className="mt-8 inline-block text-sm font-semibold text-forest underline underline-offset-4">See what each ingredient in your bottle does →</Link>
-      <Actions onEdit={() => go("review")} onRestart={restart} />
+      <Actions onEdit={() => go(demo ? "questions" : "review")} onRestart={restart} />
       <p className="mt-10 text-xs leading-relaxed text-muted">The score compares your answers with what a shampoo is marketed for and its ingredient list (read from your photo, or our catalogue when we recognise the product). It is not a test of how the product performs. Cosmetic guidance only.</p>
     </div>}
 

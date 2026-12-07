@@ -15,10 +15,14 @@ import About from "@/components/About";
 import Footer from "@/components/Footer";
 import StickyMobileCTA from "@/components/StickyMobileCTA";
 import Link from "next/link";
+import { isPitchDemo } from "@/lib/pitch-demo";
 
 export default function Home() {
   const [result, setResult] = useState<ProductResult | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>("");
+  // Inside /pitch (?demo=pitch): only the scanner, with its sample photo.
+  const [demo, setDemo] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setDemo(isPitchDemo()), 0); return () => clearTimeout(t); }, []);
 
   useEffect(() => {
     track("page_view");
@@ -39,6 +43,8 @@ export default function Home() {
     setPreviewUrl("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+
+  if (demo) return <div className="min-h-screen bg-ivory"><Navbar /><ProductScanner /></div>;
 
   return (
     <div className="min-h-screen bg-ivory">

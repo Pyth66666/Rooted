@@ -5,12 +5,12 @@ import * as THREE from "/pitch/vendor/three.module.js";
 import { RoomEnvironment } from "/pitch/vendor/RoomEnvironment.js";
 import {
   BEATS, beatByN, TOTAL_SECONDS, aishaAt, doorsAt, claimAt, lookFor, floaterAt, FLOAT, spaceFor, FOLD_AT,
-  wallAt, signAt, phoneAt, bottleAt, lineAt, engineAt, SPOT_TIMES, LINE_TIMES, PICK_TIMES, READY_AT,
+  wallAt, signAt, phoneAt, bottleAt, lineAt, engineAt, SPOT_TIMES, LINE_TIMES,
 } from "/pitch/js/beats.js";
 import { buildWorld, FLOOR_Y } from "/pitch/js/scene.js";
 import { createSound } from "/pitch/js/sound.js";
-import { BAY, PICKS, CLAIMS, SHORTCUTS } from "/pitch/js/wall.js";
-import { buildStudio, STUDIO, PHONE_AT, BOTTLE_AT, INGREDIENTS, PICK_ORDER } from "/pitch/js/studio.js";
+import { BAY, PICKS, SHORTCUTS } from "/pitch/js/wall.js";
+import { buildStudio, STUDIO, PHONE_AT, BOTTLE_AT } from "/pitch/js/studio.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -246,17 +246,17 @@ const GROUP = 1.0, SETTLE = 1.6, CATCH_UP = 0.5; // beat-seconds, beat-seconds, 
 // What each pop-up is called in the presenter view ("" = rides along with another).
 const CUE_NAMES = {
   persona: "Aisha's card", stats: "", "stat-1": "8 in 10", "stat-2": "55.6%", "stats-note": "", reveal: "ROOTED",
-  "profile-caption": "", "ingredient-note": "", picks: "", "picks-note": "", "pick-0": "Pick 1: Gentle",
-  "pick-1": "Pick 2: Scalp-focused", "pick-2": "Pick 3: Budget-friendly", dashboard: "Retailer dashboard",
+  "profile-caption": "", "ingredient-note": "", picks: "", "picks-note": "", "pick-0": "All three picks",
+  "pick-1": "", "pick-2": "", dashboard: "Retailer dashboard",
 };
 function stopsFor(b) {
+  if (b.n === 8) return []; // the profile fills itself in: no clicks in this scene
   const ev = (b.cues ?? []).map((c) => ({ t: c.at, label: CUE_NAMES[c.id] ?? "" }));
   if (b.headline) for (const p of b.headline.parts ?? [{ text: b.headline.text, delay: b.headline.delay ?? 0 }]) ev.push({ t: p.delay, label: `"${p.text}"` });
-  if (b.n === 4) b.claimTimes.forEach((t, k) => ev.push({ t, label: `Tag: ${CLAIMS[k].text}` }));
+  // Beat 4: the claim tags pop up by themselves; only the headline waits for a click.
   if (b.n === 6) SPOT_TIMES.forEach((t, k) => ev.push({ t, label: `Bottle: ${SHORTCUTS[k].text}` }));
   if (b.n === 7) ev.push({ t: FOLD_AT, label: "Fold to" });
-  if (b.n === 8) { PICK_ORDER.forEach((k, i) => ev.push({ t: PICK_TIMES[i], label: `Select: ${k.split(":")[1]}` })); ev.push({ t: READY_AT, label: "See my matches" }); }
-  if (b.n === 9) LINE_TIMES.forEach((t, k) => ev.push({ t, label: `Card: ${INGREDIENTS[k].name}` }));
+  if (b.n === 9) ev.push({ t: LINE_TIMES[0], label: "All six ingredient cards" }); // one click brings them all
   ev.sort((x, y) => x.t - y.t);
   const groups = [];
   for (const e of ev) {
@@ -452,7 +452,7 @@ const SLIDES = [
   // Speaker notes copied word for word from the CIP Spark draft deck.
   {"title": "Executive summary", "speaker": "Ming Ming", "cue": "Rooted is building the intelligence layer for personalised haircare, which we have developed the MVP.\nFor retailers and pharmacies, we help them deliver personalised shopping experiences and better understand their customers.\nFor consumers, we match their hair concerns with suitable products through evidence-led recommendations.\nMore importantly, these insights allow us to identify underserved needs and eventually develop our own science-backed haircare products."},
   {"title": "Market opportunity", "speaker": "Ming Ming", "cue": "Malaysia's haircare market is estimated at RM1.7 billion, with shampoo representing an estimated RM765 million opportunity.\nHowever, we are taking a bottom-up approach.\nOur initial annual revenue target is RM60,000, based on securing one retail partner and acquiring 100 paying consumers.\nThis gives us a focused and measurable starting point."},
-  {"title": "How Rooted works: B2B and B2C", "speaker": "Adief", "flow": ["B2B: Shampoo Advisor in store", "B2C: Scan a product", "The learning loop"], "cue": "So, how does Rooted's technology actually work?\nOur intelligence engine combines three key data layers: consumer intelligence, scientific knowledge and product intelligence.\nWhen consumers complete an assessment, our engine identifies suitable ingredients, matches them with available products and explains the science behind each recommendation.\nWhat makes this technology scalable is that the same engine serves two markets.\nFor B2B, we integrate with retailers' existing product catalogues, enabling personalised recommendations online or in-store.\nFor B2C, consumers access Rooted directly to discover products suited to their individual needs.\nWith consent, both channels feed consumer insights back into our engine, helping us continuously refine our recommendations.\nOne intelligence engine, two market applications, and a continuous learning loop."},
+  {"title": "How Rooted works: B2B and B2C", "speaker": "Adief", "flow": ["The learning loop"], "cue": "So, how does Rooted's technology actually work?\nOur intelligence engine combines three key data layers: consumer intelligence, scientific knowledge and product intelligence.\nWhen consumers complete an assessment, our engine identifies suitable ingredients, matches them with available products and explains the science behind each recommendation.\nWhat makes this technology scalable is that the same engine serves two markets.\nFor B2B, we integrate with retailers' existing product catalogues, enabling personalised recommendations online or in-store.\nFor B2C, consumers access Rooted directly to discover products suited to their individual needs.\nWith consent, both channels feed consumer insights back into our engine, helping us continuously refine our recommendations.\nOne intelligence engine, two market applications, and a continuous learning loop."},
   {"title": "How Rooted works: our own products", "speaker": "Adief", "cue": "The second opportunity comes from what we learn through the platform.\nFor example, if consumers with sensitive scalps repeatedly report dissatisfaction with existing anti-hair-fall products, this signals a potential market gap.\nWe can validate that need and work with universities and formulation partners to develop a targeted solution.\nInstead of developing products and searching for customers, we identify customer needs before developing products."},
   {"title": "Go-to-market strategy", "speaker": "Adief", "cue": "Our 18-month roadmap is structured into four phases: Build, Pilot, Prove and Commercialise.\nWe begin by developing our intelligence engine and securing our first retail pilot partner.\nNext, we deploy the platform, onboard users and collect real consumer insights.\nWe then refine our recommendations, validate consumer demand and identify unmet product needs.\nFinally, we focus on commercial readiness, expanding retail partnerships and developing our first formulation prototype.\nOur goal is to prove technical feasibility, consumer demand and commercial viability."},
   {"title": "Roadmap", "speaker": "Adief", "cue": "By month 18, we aim to deliver a commercially ready platform, secure one retail pilot, collect 300–500 consumer profiles, validate one unmet product need and build a pipeline of two additional retail partners."},
@@ -490,7 +490,7 @@ function zoomDevice(d) {
 function renderFlow() {
   const on = slideAt >= 0 && !!SLIDES[slideAt].flow;
   flowEl.classList.toggle("show", on);
-  flowEl.dataset.step = on ? flowStep : 0;
+  flowEl.dataset.step = on ? flowStep + 2 : 0; // opens with the engine, kiosk and phone all in view
   if (!on) zoomDevice(null);
 }
 addEventListener("resize", fitDevices);

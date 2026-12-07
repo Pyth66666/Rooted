@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { track } from "@/lib/analytics";
 import type { ProductResult } from "@/lib/types";
 import { prepareLabelImage } from "@/lib/label-image";
 import { startScan } from "@/lib/pending-scan";
 import LabelSideExample from "./LabelSideExample";
+import { isPitchDemo, DEMO_PHOTO } from "@/lib/pitch-demo";
 
 // Reads the label in the background and goes straight to the 15 questions, so the shopper
 // answers while the photo is read instead of waiting on a loading screen.
@@ -32,6 +33,9 @@ export default function ProductScanner() {
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [error, setError] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
+  // Inside /pitch (?demo=pitch): a sample photo is already in place; Scan goes straight to the question.
+  const [demo, setDemo] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setDemo(isPitchDemo()), 0); return () => clearTimeout(t); }, []);
 
   const handleFile = useCallback(
     (file: File) => {
@@ -96,6 +100,27 @@ export default function ProductScanner() {
           ))}
         </div>
       </div>
+    );
+  }
+
+  if (demo) {
+    return (
+      <section id="scan" className="bg-ivory px-6 pb-16 pt-28 text-center">
+        <p className="mb-3 text-xs font-medium uppercase tracking-[0.25em] text-earth">Scan a product</p>
+        <h2 className="font-serif text-3xl font-medium text-charcoal">Photo of the ingredient label</h2>
+        <div className="relative mx-auto mt-8 w-56 overflow-hidden rounded-xl border border-sage/20 bg-cream shadow-md">
+          {/* eslint-disable-next-line @next/next/no-img-element -- a fixed sample photo for the demo */}
+          <img src={DEMO_PHOTO} alt="Sample photo: the back label of a shampoo bottle with its ingredient list" className="block w-full" />
+          <span className="absolute left-2 top-2 rounded-full bg-forest px-2.5 py-1 text-[11px] font-semibold text-ivory">✓ Photo ready</span>
+        </div>
+        <button
+          onClick={() => router.push("/shampoo-advisor?check=scan&demo=pitch")}
+          className="mt-8 inline-flex rounded-full bg-forest px-8 py-4 text-sm font-semibold text-ivory hover:bg-sage"
+        >
+          Scan this product →
+        </button>
+        <p className="mt-4 text-xs text-muted">Demo: sample photo, read instantly.</p>
+      </section>
     );
   }
 

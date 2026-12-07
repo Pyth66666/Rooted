@@ -69,7 +69,7 @@ const ALL_BEATS = [
       look: [[1.4, 1.27, -21.0], [1.4, 1.26, -21.3], [1.4, 1.25, -21.55]],
     },
     freezeAt: 16.5,
-    claimTimes: [3.5, 5.6, 7.7, 9.8], // in the order the presenter says them
+    claimTimes: [1.6, 2.1, 2.6, 3.1], // pop up by themselves, one after another (no clicks)
     headline: { text: "Which one is actually for me?", delay: 17, italic: true, scrim: true },
   },
   {
@@ -87,7 +87,7 @@ const ALL_BEATS = [
     headline: { text: "Choosing shampoo shouldn't be guesswork.", delay: 13.6, scrim: true }, // just after the third bottle fades
   },
   {
-    n: 7, act: "The intelligence layer", title: "Discover ROOTED.", seconds: 20, built: true,
+    n: 7, act: "The intelligence layer", title: "Discover ROOTED.", seconds: 20, built: true, cut: true, // cut for pace: the trial-and-error scene goes straight to the phone
     cue: "That's where Rooted comes in — personalizing haircare discovery through AI and ingredient intelligence.", speaker: "Ming Ming",
     // Back on the shop floor: the lights return, the ROOTED sign lights up, the camera pushes in,
     // then the page folds away into the ivory digital space.
@@ -102,14 +102,15 @@ const ALL_BEATS = [
   },
   {
     n: 8, act: "The intelligence layer", title: "Understanding the consumer.", seconds: 25, built: true,
-    cue: "Aisha simply enters her hair concerns, lifestyle and budget.", speaker: "Ming Ming",
+    cutIn: true, // arrives through a quick fade from the trial-and-error scene, now that beat 7 is cut
+    cue: "That's where Rooted comes in — personalizing haircare discovery through AI and ingredient intelligence.\nAisha simply enters her hair concerns, lifestyle and budget.", speaker: "Ming Ming",
     camera: {
       // Straight onto the phone screen: no wide shot, only a slight settle.
       duration: 1.2,
       pos: [st(0.09, 1.39, 1.3), st(0.08, 1.38, 1.18)],
       look: [st(-0.06, 1.36, 0), st(-0.06, 1.36, 0)],
     },
-    cues: [{ id: "profile-caption", at: 1.3 }], // with the first selection
+    cues: [{ id: "profile-caption", at: 0.9 }], // with the first selection
   },
   {
     n: 9, act: "The intelligence layer", title: "Decoding the ingredients.", seconds: 35, built: true,
@@ -132,8 +133,9 @@ const ALL_BEATS = [
       after: { at: 1.2, duration: 12, pos: [[-1.2, 1.56, -20.2], [-1.15, 1.46, -20.9], [-1.02, 1.4, -21.3]], look: [[1.4, 1.26, -20.9], [1.4, 1.22, -21.25], [1.4, 1.2, -21.3]] },
     },
     cues: [
-      { id: "picks", at: 8.0 }, { id: "pick-0", at: 8.4 }, { id: "pick-1", at: 9.8 }, { id: "pick-2", at: 11.2 }, { id: "picks-note", at: 8.4 },
-      { id: "pick-line-0", at: 8.6 }, { id: "pick-line-1", at: 10.0 }, { id: "pick-line-2", at: 11.4 },
+      // One click: all three picks come up together, a beat apart.
+      { id: "picks", at: 8.0 }, { id: "pick-0", at: 8.2 }, { id: "pick-1", at: 8.45 }, { id: "pick-2", at: 8.7 }, { id: "picks-note", at: 8.2 },
+      { id: "pick-line-0", at: 8.3 }, { id: "pick-line-1", at: 8.55 }, { id: "pick-line-2", at: 8.8 },
     ],
     headline: { text: "Not more choices. Better-informed choices.", delay: 15.6, place: "top" },
   },
@@ -310,9 +312,9 @@ export function signAt(beat, t) {
 }
 
 // ---- The studio ---------------------------------------------------------------------------
-// Aisha's six selections in beat 8, each on its own click; the scene opens on the phone screen.
-export const PICK_TIMES = [1.4, 2.6, 3.8, 5.0, 6.2, 7.4];
-export const READY_AT = 8.6; // "See my matches" turns green
+// Aisha's six selections in beat 8 fill in by themselves, quickly; the scene opens on the phone screen.
+export const PICK_TIMES = [0.9, 1.35, 1.8, 2.25, 2.7, 3.15];
+export const READY_AT = 3.7; // "See my matches" turns green
 export function phoneAt(beat, t) {
   if (beat === 8) { // the phone is already in place: the scene opens on its screen
     return { visible: true, rise: 1, count: PICK_TIMES.filter((x) => t >= x).length, ready: t >= READY_AT, t };
@@ -322,7 +324,7 @@ export function phoneAt(beat, t) {
   return { visible: false, rise: 0, count: 0, ready: false, t };
 }
 // The hero bottle turns from its front to its back, then the six lines lift off in turn.
-export const LINE_TIMES = [6.6, 9.0, 11.4, 13.8, 16.2, 18.6];
+export const LINE_TIMES = [6.6, 6.85, 7.1, 7.35, 7.6, 7.85]; // one click: all six cards cascade in
 export function bottleAt(beat, t) {
   if (beat === 10 && t < LEAVE_STUDIO) return { visible: true, turn: 1 };
   if (beat !== 9) return { visible: false, turn: 0 };

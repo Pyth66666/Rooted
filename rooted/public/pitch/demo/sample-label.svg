@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" role="img" aria-label="Back label of a shampoo bottle listing its ingredients">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d4c8"/><stop offset="1" stop-color="#bfb8aa"/></linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e4ecf3"/><stop offset="0.5" stop-color="#ffffff"/><stop offset="1" stop-color="#d3dde6"/></linearGradient>
+  </defs>
+  <rect width="300" height="400" fill="url(#bg)"/>
+  <rect x="118" y="0" width="64" height="40" rx="6" fill="#2c5aa0"/>
+  <rect x="48" y="34" width="204" height="380" rx="34" fill="url(#body)" stroke="#b9c3cc"/>
+  <rect x="64" y="70" width="172" height="300" rx="8" fill="#fbfbf8" stroke="#d7dbde"/>
+  <text x="76" y="92" font-family="Arial, sans-serif" font-size="11" font-weight="700" fill="#1f3f72">ANTI HAIR FALL SHAMPOO</text>
+  <text x="76" y="106" font-family="Arial, sans-serif" font-size="7.5" fill="#555">650 ml · For external use only</text>
+  <line x1="76" y1="114" x2="224" y2="114" stroke="#ccd" />
+  <text font-family="Arial, sans-serif" font-size="7.4" fill="#222">
+    <tspan x="76" y="128" font-weight="700">INGREDIENTS:</tspan>
+    <tspan x="76" dy="11">Water, Sodium Laureth Sulfate,</tspan>
+    <tspan x="76" dy="10">Sodium Lauryl Sulfate, Cocamidopropyl</tspan>
+    <tspan x="76" dy="10">Betaine, Sodium Xylenesulfonate,</tspan>
+    <tspan x="76" dy="10">Glycol Distearate, Fragrance,</tspan>
+    <tspan x="76" dy="10">Dimethiconol, Sodium Citrate, Sodium</tspan>
+    <tspan x="76" dy="10">Chloride, Dimethicone, Piroctone</tspan>
+    <tspan x="76" dy="10">Olamine, Citric Acid, Tea-Dodecyl-</tspan>
+    <tspan x="76" dy="10">benzenesulfonate, Sodium Benzoate,</tspan>
+    <tspan x="76" dy="10">Guar Hydroxypropyltrimonium Chloride,</tspan>
+    <tspan x="76" dy="10">Trideceth-10, Tetrasodium Edta,</tspan>
+    <tspan x="76" dy="10">Propylene Glycol, Methylchloroiso-</tspan>
+    <tspan x="76" dy="10">thiazolinone, Methylisothiazolinone.</tspan>
+  </text>
+  <text font-family="Arial, sans-serif" font-size="6.6" fill="#666">
+    <tspan x="76" y="282">Directions: Apply to wet hair, lather,</tspan>
+    <tspan x="76" dy="9">rinse. Avoid contact with eyes.</tspan>
+  </text>
+  <rect x="76" y="312" width="78" height="34" fill="#fff" stroke="#999"/>
+  <g fill="#222">
+    <rect x="80" y="316" width="2" height="24"/><rect x="84" y="316" width="1" height="24"/><rect x="87" y="316" width="3" height="24"/><rect x="92" y="316" width="1" height="24"/><rect x="95" y="316" width="2" height="24"/><rect x="99" y="316" width="1" height="24"/><rect x="102" y="316" width="3" height="24"/><rect x="107" y="316" width="1" height="24"/><rect x="110" y="316" width="2" height="24"/><rect x="114" y="316" width="1" height="24"/><rect x="117" y="316" width="3" height="24"/><rect x="122" y="316" width="2" height="24"/><rect x="126" y="316" width="1" height="24"/><rect x="129" y="316" width="2" height="24"/><rect x="133" y="316" width="3" height="24"/><rect x="138" y="316" width="1" height="24"/><rect x="141" y="316" width="2" height="24"/><rect x="145" y="316" width="1" height="24"/><rect x="148" y="316" width="2" height="24"/>
+  </g>
+</svg>
