@@ -250,7 +250,7 @@ const CUE_NAMES = {
   "pick-1": "", "pick-2": "", dashboard: "Retailer dashboard",
 };
 function stopsFor(b) {
-  if (b.n === 8) return []; // the profile fills itself in: no clicks in this scene
+  if (b.n === 8 || b.n === 11) return []; // these fill themselves in: no clicks in the scene
   const ev = (b.cues ?? []).map((c) => ({ t: c.at, label: CUE_NAMES[c.id] ?? "" }));
   if (b.headline) for (const p of b.headline.parts ?? [{ text: b.headline.text, delay: b.headline.delay ?? 0 }]) ev.push({ t: p.delay, label: `"${p.text}"` });
   // Beat 4: the claim tags pop up by themselves; only the headline waits for a click.

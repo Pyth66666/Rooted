@@ -141,14 +141,11 @@ const ALL_BEATS = [
   },
   {
     n: 11, act: "Beyond the bottle", title: "The retailer intelligence.", seconds: 30, built: true,
+    cutIn: true, // straight from the three picks to the dashboard: the pull-back down the aisle is cut
     cue: "With 33% of our initial respondents reporting hair loss as a concern, we see an opportunity to serve both B2B and B2C markets — empowering consumers, providing actionable insights to retailers, and developing our own science-backed haircare solutions.", speaker: "Ming Ming",
-    // A long pull back down the aisle; the pharmacy dissolves into ivory and the dashboard arrives.
-    camera: {
-      duration: 9,
-      pos: [[-1.02, 1.4, -21.3], [-0.75, 1.6, -17.8], [0.0, 1.9, -12.0]],
-      look: [[1.4, 1.2, -21.3], [1.1, 1.25, -21.0], [0.6, 1.2, -21.0]],
-    },
-    cues: [{ id: "dashboard", at: 7.4 }],
+    // Opens on ivory; the dashboard comes up by itself.
+    camera: { duration: 1, pos: [[0.0, 1.9, -12.0]], look: [[0.6, 1.2, -21.0]] },
+    cues: [{ id: "dashboard", at: 0.3 }],
   },
   {
     n: 12, act: "Beyond the bottle", title: "One engine. Three revenue streams.", seconds: 25, built: true, cut: true, // replaced by the CIP Spark draft slides that follow beat 11
@@ -276,10 +273,8 @@ export function lookFor(beat, t, space = spaceFor(beat, t, t >= FOLD_AT)) {
     return { ...base, hemi: 1.15 - 0.62 * d, interior: 1 - 0.6 * d, fog: fogBetween(IVORY_FOG, STORE_FOG, u) };
   }
   if (beat === 11) {
-    // The room comes back up as the camera pulls away, then dissolves into ivory.
-    const r = 1 - smooth((t - 0.6) / 2.4);
-    const v = smooth((t - 4) / 4.5);
-    return { ...base, hemi: 1.15 - 0.62 * r, interior: 1 - 0.6 * r, fog: fogBetween(STORE_FOG, IVORY_FOG, v) };
+    // Ivory from the first frame, behind the dashboard.
+    return { ...base, fog: fogBetween(STORE_FOG, IVORY_FOG, 1) };
   }
   if (beat === 12) return { ...studio, fog: fogBetween(IVORY_FOG, STUDIO_FOG, smooth(t / 2.4)) };
   if (beat === 13) {
@@ -297,7 +292,7 @@ export function lookFor(beat, t, space = spaceFor(beat, t, t >= FOLD_AT)) {
 // How far the other bottles dim, and which glows are on.
 export function wallAt(beat, t) {
   if (beat === 10) return { dim: smooth((t - 4.7) / 2.5), keep: "picks", picks: smooth((t - 6.8) / 1.4), sections: 0 };
-  if (beat === 11) return { dim: 1 - smooth((t - 0.6) / 2.4), keep: "picks", picks: 1 - smooth((t - 0.6) / 2), sections: 0 };
+  if (beat === 11) return { dim: 0, keep: "picks", picks: 0, sections: 0 };
   if (beat === 13 && t >= RETURN_AT) return { dim: 0.85 * smooth((t - RETURN_AT - 2.4) / 2.5), keep: "sections", picks: 0, sections: smooth((t - RETURN_AT - 3.4) / 2) };
   return { dim: 0, keep: "none", picks: 0, sections: 0 };
 }
