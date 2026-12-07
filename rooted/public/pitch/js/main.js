@@ -433,6 +433,27 @@ addEventListener("click", (e) => {
   started ? step(1) : begin();
 });
 
+// Phones and tablets: swipe left for next, swipe right for back; a tap on the left quarter goes
+// back, a tap anywhere else goes forward. The touch handles it, so the click that follows is dropped.
+let touchFrom = null;
+addEventListener("touchstart", (e) => {
+  if (e.touches.length !== 1 || e.target.closest("#notes")) { touchFrom = null; return; }
+  const t = e.touches[0];
+  touchFrom = { x: t.clientX, y: t.clientY, at: performance.now() };
+}, { passive: true });
+addEventListener("touchend", (e) => {
+  if (!touchFrom) return;
+  const t = e.changedTouches[0];
+  const dx = t.clientX - touchFrom.x, dy = t.clientY - touchFrom.y;
+  const from = touchFrom;
+  touchFrom = null;
+  e.preventDefault(); // no synthetic click, no double-tap zoom
+  if (!started) return begin();
+  if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) return step(dx < 0 ? 1 : -1);
+  if (Math.hypot(dx, dy) > 15 || performance.now() - from.at > 600) return; // a drag or a long press
+  step(from.x < innerWidth * 0.25 ? -1 : 1);
+}, { passive: false });
+
 // ---- Act 02: claims, the look of the frame, floating bottles ------------------------------
 const look = { sat: 1, bright: 1, hemi: 1.15, interior: 1, spot: 0, near: 22, far: 90 };
 const fogColor = new THREE.Color(0x4c4a55);
