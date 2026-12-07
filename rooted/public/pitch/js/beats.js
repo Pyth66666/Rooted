@@ -146,7 +146,7 @@ const ALL_BEATS = [
     cues: [{ id: "dashboard", at: 7.4 }],
   },
   {
-    n: 12, act: "Beyond the bottle", title: "One engine. Three revenue streams.", seconds: 25, built: true,
+    n: 12, act: "Beyond the bottle", title: "One engine. Three revenue streams.", seconds: 25, built: true, cut: true, // replaced by the CIP Spark draft slides that follow beat 11
     cue: "This creates one connected business. B2B licensing for retailers, B2C discovery and premium services, and eventually our own ROOTED product line informed by validated consumer needs.",
     // The dashboard gives way to the engine; the camera rises to reveal the whole system.
     camera: {
@@ -158,7 +158,7 @@ const ALL_BEATS = [
     headline: { text: "One intelligence layer. Multiple opportunities.", delay: 13.5, place: "top", tone: "dark" },
   },
   {
-    n: 13, act: "Building the ecosystem", title: "The ask.", seconds: 40, built: true,
+    n: 13, act: "Building the ecosystem", title: "The ask.", seconds: 40, built: true, cut: true, // replaced by the CIP Spark draft slides that follow beat 11
     cue: "We are seeking RM150,000 to build the technology, strengthen the science, validate the experience and move towards commercialisation. Our vision is to build the intelligence layer connecting consumers, products and retailers. One shelf. Different needs. Thank you.",
     // The streams converge into one; ivory space for the ask; then back to the shelf for the close.
     camera: {

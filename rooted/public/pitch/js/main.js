@@ -199,6 +199,7 @@ const builtCount = BEATS.filter((b) => b.built).length;
 
 function goTo(next) {
   if (next < 0) return;
+  if (slideAt >= 0) { slideAt = -1; deckEl.classList.remove("show"); document.body.classList.remove("on-deck"); }
   if (next >= builtCount) {
     if (next < BEATS.length) toast(`Beats ${builtCount + 1}–${BEATS.length} arrive in the next build stage`);
     return;
@@ -307,9 +308,10 @@ function renderNotes(force) {
   const sec = Math.floor(elapsed);
   if (!force && sec === lastNotesSecond) return;
   lastNotesSecond = sec;
-  const b = BEATS[index];
+  const sl = slideAt >= 0 ? SLIDES[slideAt] : null;
+  const b = sl ? { title: sl.title, act: "CIP Spark slides", cue: sl.cue, seconds: 30 } : BEATS[index];
   const inBeat = realBeatTime();
-  $("n-beat").textContent = `Beat ${index + 1} of ${BEATS.length}`;
+  $("n-beat").textContent = sl ? `Slide ${slideAt + 1} of ${SLIDES.length}` : `Beat ${index + 1} of ${BEATS.length}`;
   $("n-title").textContent = b.title;
   $("n-act").textContent = b.act;
   $("n-cue").textContent = b.cue;
@@ -317,8 +319,8 @@ function renderNotes(force) {
   $("n-plan").textContent = `Planned start ${fmt(plannedBefore(index))}`;
   $("n-elapsed").textContent = fmt(elapsed);
   $("n-remaining").textContent = fmt(TOTAL_SECONDS - elapsed);
-  const next = BEATS[index + 1];
-  $("n-next").textContent = next ? `Next: ${index + 2}. ${next.title}${next.built ? "" : " (not built yet)"}` : "Last beat";
+  const next = sl ? SLIDES[slideAt + 1] : BEATS[index + 1] ?? SLIDES[0];
+  $("n-next").textContent = next ? `Next: ${next.title}` : "Last slide";
   const warn = $("n-warn");
   const level = elapsed >= 300 ? 3 : elapsed >= 270 ? 2 : elapsed >= 240 ? 1 : 0;
   warn.textContent = ["", "4:00 — one minute left", "4:30 — thirty seconds left", "5:00 — time"][level];
@@ -360,6 +362,54 @@ function pageFold() {
 }
 foldEl.addEventListener("animationend", (e) => { if (e.target === foldEl) foldEl.classList.remove("run"); });
 
+// ---- The CIP Spark slides: after the last beat, each click shows the next slide ----------------
+const SLIDES = [
+  { title: "Executive summary", cue: "Rooted is building the intelligence layer for personalised haircare. For retailers and pharmacies, we help them deliver personalised shopping experiences and understand their customers. For consumers, we match hair concerns with suitable products through evidence-led recommendations. These insights let us identify underserved needs and develop our own science-backed products." },
+  { title: "Market opportunity", cue: "Malaysia's haircare market is estimated at RM1.7 billion, with shampoo an estimated RM765 million. We take a bottom-up approach: an initial annual revenue target of RM60,000 from one retail partner and 100 paying consumers." },
+  { title: "How Rooted works: B2B and B2C", cue: "Our intelligence engine combines consumer intelligence, scientific knowledge and product intelligence. It identifies suitable ingredients, matches them with available products and explains why. The same engine serves retailers through their catalogue and consumers directly, and with consent both feed insights back." },
+  { title: "How Rooted works: our own products", cue: "What we learn on the platform shows where needs are underserved. We validate that need, work with universities and formulation partners, and develop a targeted product: customer needs first, then products." },
+  { title: "Go-to-market strategy", cue: "A phased plan: a retail pilot first, then market intelligence, then evidence-led products, then scaling across retailers and categories." },
+  { title: "Roadmap", cue: "By month 18 we aim to deliver a commercially ready platform, one retail pilot, 300 to 500 consumer profiles, one validated unmet need, and two more retail partners in the pipeline." },
+  { title: "Early validation and traction", cue: "We tested a live prototype with an early-access cohort of 15 submissions. Hair fall was the most selected concern, and 4 in 5 hair-fall respondents picked RM40 to 60 or 'I don't mind'. Early signals, not proof." },
+  { title: "Competitive landscape", cue: "Revieve, Haut.AI and Prose validate the personalisation opportunity. Our difference: a Malaysia-first haircare focus, evidence-linked recommendations, and the loop from consumer outcomes to future products." },
+  { title: "Funding ask", cue: "We are seeking RM150,000: 70% for technology and scientific development, 30% for market validation and commercialisation. With Cradle's support we want to build the intelligence behind better haircare decisions, and better haircare products." },
+].map((s, i) => ({ ...s, src: `/pitch/slides/slide-${String(i + 1).padStart(2, "0")}.jpg` }));
+let slideAt = -1; // -1: still in the film
+const deckEl = $("deck");
+const deckImgs = [$("deck-a"), $("deck-b")];
+let deckFront = 0;
+SLIDES.forEach((s) => { const im = new Image(); im.src = s.src; }); // preload, so no slide arrives blank
+
+function showSlide(i) {
+  slideAt = i;
+  deckEl.classList.toggle("show", i >= 0);
+  document.body.classList.toggle("on-deck", i >= 0);
+  if (i < 0) { showBeat(); return; }
+  const s = SLIDES[i];
+  deckFront = 1 - deckFront;
+  const front = deckImgs[deckFront], back = deckImgs[1 - deckFront];
+  front.src = s.src;
+  front.alt = s.title;
+  front.classList.add("on");
+  back.classList.remove("on");
+  $("deck-count").textContent = `${i + 1} / ${SLIDES.length}`;
+  setHeadline(null);
+  persona.classList.remove("show");
+  renderDots();
+  renderNotes(true);
+}
+
+// One step forward or back through the film, then the slides.
+function step(dir) {
+  if (slideAt >= 0) {
+    const next = slideAt + dir;
+    if (next >= SLIDES.length) return toast("End of the pitch");
+    return showSlide(next);
+  }
+  if (dir > 0 && index === builtCount - 1) return showSlide(0);
+  goTo(index + dir);
+}
+
 // ---- Input ---------------------------------------------------------------------------
 function toggleFullscreen() {
   if (document.fullscreenElement) document.exitFullscreen?.();
@@ -374,13 +424,13 @@ addEventListener("keydown", (e) => {
   if (k === "m" || k === "M") return toast(sound.toggle() ? "Sound on" : "Sound off");
   if (k === "ArrowRight" || k === " " || k === "PageDown" || k === "Enter") {
     e.preventDefault();
-    return started ? goTo(index + 1) : begin();
+    return started ? step(1) : begin();
   }
-  if (k === "ArrowLeft" || k === "PageUp") { e.preventDefault(); if (started) goTo(index - 1); }
+  if (k === "ArrowLeft" || k === "PageUp") { e.preventDefault(); if (started) step(-1); }
 });
 addEventListener("click", (e) => {
   if (e.button !== 0 || e.target.closest("#notes")) return;
-  started ? goTo(index + 1) : begin();
+  started ? step(1) : begin();
 });
 
 // ---- Act 02: claims, the look of the frame, floating bottles ------------------------------
