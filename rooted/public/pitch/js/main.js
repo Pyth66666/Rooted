@@ -5,12 +5,12 @@ import * as THREE from "/pitch/vendor/three.module.js";
 import { RoomEnvironment } from "/pitch/vendor/RoomEnvironment.js";
 import {
   BEATS, beatByN, TOTAL_SECONDS, aishaAt, doorsAt, claimAt, lookFor, floaterAt, FLOAT, spaceFor, FOLD_AT,
-  wallAt, signAt, phoneAt, bottleAt, lineAt, engineAt, SPOT_TIMES, LINE_TIMES,
+  wallAt, signAt, phoneAt, bottleAt, lineAt, engineAt, SPOT_TIMES, LINE_TIMES, PICK_TIMES, READY_AT,
 } from "/pitch/js/beats.js";
 import { buildWorld, FLOOR_Y } from "/pitch/js/scene.js";
 import { createSound } from "/pitch/js/sound.js";
-import { BAY, PICKS } from "/pitch/js/wall.js";
-import { buildStudio, STUDIO, PHONE_AT, BOTTLE_AT } from "/pitch/js/studio.js";
+import { BAY, PICKS, CLAIMS, SHORTCUTS } from "/pitch/js/wall.js";
+import { buildStudio, STUDIO, PHONE_AT, BOTTLE_AT, INGREDIENTS, PICK_ORDER } from "/pitch/js/studio.js";
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -243,17 +243,35 @@ const realBeatTime = () => (started ? now() - beatStart : 0);
 // releases it. Pop-ups within GROUP seconds of each other arrive on one click; after one, the
 // clock runs SETTLE more seconds so its animation finishes, then holds again.
 const GROUP = 1.0, SETTLE = 1.6, CATCH_UP = 0.5; // beat-seconds, beat-seconds, real seconds
+// What each pop-up is called in the presenter view ("" = rides along with another).
+const CUE_NAMES = {
+  persona: "Aisha's card", stats: "", "stat-1": "8 in 10", "stat-2": "55.6%", "stats-note": "", reveal: "ROOTED",
+  "profile-caption": "", "ingredient-note": "", picks: "", "picks-note": "", "pick-0": "Pick 1: Gentle",
+  "pick-1": "Pick 2: Scalp-focused", "pick-2": "Pick 3: Budget-friendly", dashboard: "Retailer dashboard",
+};
 function stopsFor(b) {
-  const t = (b.cues ?? []).map((c) => c.at);
-  if (b.headline) for (const p of b.headline.parts ?? [{ delay: b.headline.delay ?? 0 }]) t.push(p.delay);
-  if (b.n === 4) t.push(...b.claimTimes);
-  if (b.n === 6) t.push(...SPOT_TIMES);
-  if (b.n === 7) t.push(FOLD_AT);
-  if (b.n === 9) t.push(...LINE_TIMES);
-  t.sort((x, y) => x - y);
+  const ev = (b.cues ?? []).map((c) => ({ t: c.at, label: CUE_NAMES[c.id] ?? "" }));
+  if (b.headline) for (const p of b.headline.parts ?? [{ text: b.headline.text, delay: b.headline.delay ?? 0 }]) ev.push({ t: p.delay, label: `"${p.text}"` });
+  if (b.n === 4) b.claimTimes.forEach((t, k) => ev.push({ t, label: `Tag: ${CLAIMS[k].text}` }));
+  if (b.n === 6) SPOT_TIMES.forEach((t, k) => ev.push({ t, label: `Bottle: ${SHORTCUTS[k].text}` }));
+  if (b.n === 7) ev.push({ t: FOLD_AT, label: "Fold to" });
+  if (b.n === 8) { PICK_ORDER.forEach((k, i) => ev.push({ t: PICK_TIMES[i], label: `Select: ${k.split(":")[1]}` })); ev.push({ t: READY_AT, label: "See my matches" }); }
+  if (b.n === 9) LINE_TIMES.forEach((t, k) => ev.push({ t, label: `Card: ${INGREDIENTS[k].name}` }));
+  ev.sort((x, y) => x.t - y.t);
   const groups = [];
-  for (const x of t) if (!groups.length || x - groups.at(-1).at > GROUP) groups.push({ at: x, last: x }); else groups.at(-1).last = x;
+  for (const e of ev) {
+    if (!groups.length || e.t - groups.at(-1).at > GROUP) groups.push({ at: e.t, last: e.t, labels: [] });
+    const g = groups.at(-1);
+    g.last = e.t;
+    if (e.label) g.labels.push(e.label);
+  }
+  for (const g of groups) g.label = g.labels.join(" ").replace(/^Fold to ROOTED$/, "Fold to the ROOTED page") || "Next pop-up";
   return groups;
+}
+// For the presenter: which click of this beat we are on, and what the next one shows.
+function clickInfo() {
+  if (slideAt >= 0 || !started) return null;
+  return { done: stopIx, total: stops.length, next: stops[stopIx]?.label ?? null };
 }
 let stops = [], stopIx = 0, cap = Infinity;
 let playFrom = 0, playStart = 0, rushTo = 0, rate = PACE;
@@ -272,6 +290,7 @@ function releaseStop() {
   rushTo = gap > 0 ? s.at : playFrom;
   rate = gap > 0 ? Math.max(PACE, gap / CATCH_UP) : PACE;
   cap = next ? Math.min(s.last + SETTLE, next.at - 0.01) : Infinity;
+  renderNotes(true);
   return true;
 }
 function beatTime() {
@@ -366,7 +385,7 @@ function renderNotes(force) {
   if (!force && sec === lastNotesSecond) return;
   lastNotesSecond = sec;
   const sl = slideAt >= 0 ? SLIDES[slideAt] : null;
-  const b = sl ? { title: sl.title, act: sl.speaker ? `CIP Spark slides · ${sl.speaker} speaks` : "CIP Spark slides", cue: sl.cue, seconds: 30 } : BEATS[index];
+  const b = sl ? { title: sl.title, act: sl.speaker ? `CIP Spark slides · ${sl.speaker} speaks` : "CIP Spark slides", cue: sl.cue, seconds: 30 } : { ...BEATS[index], act: BEATS[index].speaker ? `${BEATS[index].act} · ${BEATS[index].speaker} speaks` : BEATS[index].act };
   const inBeat = realBeatTime();
   $("n-beat").textContent = sl ? `Slide ${slideAt + 1} of ${SLIDES.length}` : `Beat ${index + 1} of ${BEATS.length}`;
   $("n-title").textContent = b.title;
@@ -388,6 +407,7 @@ function renderNotes(force) {
     type: "state", started, label: $("n-beat").textContent, title: b.title, act: b.act, cue: b.cue,
     next: $("n-next").textContent, inBeat: $("n-time").textContent, elapsed: fmt(elapsed),
     remaining: fmt(TOTAL_SECONDS - elapsed), warn: warn.textContent, level, slide: sl ? sl.src : null,
+    clicks: clickInfo(),
   });
 }
 
@@ -428,14 +448,14 @@ foldEl.addEventListener("animationend", (e) => { if (e.target === foldEl) foldEl
 // ---- The CIP Spark slides: after the last beat, each click shows the next slide ----------------
 const SLIDES = [
   // Speaker notes copied word for word from the CIP Spark draft deck.
-  {"title": "Executive summary", "speaker": "Ming Ming", "cue": "Rooted is building the intelligence layer for personalised haircare.\nFor retailers and pharmacies, we help them deliver personalised shopping experiences and better understand their customers.\nFor consumers, we match their hair concerns with suitable products through evidence-led recommendations.\nMore importantly, these insights allow us to identify underserved needs and eventually develop our own science-backed haircare products."},
+  {"title": "Executive summary", "speaker": "Ming Ming", "cue": "Rooted is building the intelligence layer for personalised haircare, which we have developed the MVP.\nFor retailers and pharmacies, we help them deliver personalised shopping experiences and better understand their customers.\nFor consumers, we match their hair concerns with suitable products through evidence-led recommendations.\nMore importantly, these insights allow us to identify underserved needs and eventually develop our own science-backed haircare products."},
   {"title": "Market opportunity", "speaker": "Ming Ming", "cue": "Malaysia's haircare market is estimated at RM1.7 billion, with shampoo representing an estimated RM765 million opportunity.\nHowever, we are taking a bottom-up approach.\nOur initial annual revenue target is RM60,000, based on securing one retail partner and acquiring 100 paying consumers.\nThis gives us a focused and measurable starting point."},
   {"title": "How Rooted works: B2B and B2C", "speaker": "Adief", "cue": "So, how does Rooted's technology actually work?\nOur intelligence engine combines three key data layers: consumer intelligence, scientific knowledge and product intelligence.\nWhen consumers complete an assessment, our engine identifies suitable ingredients, matches them with available products and explains the science behind each recommendation.\nWhat makes this technology scalable is that the same engine serves two markets.\nFor B2B, we integrate with retailers' existing product catalogues, enabling personalised recommendations online or in-store.\nFor B2C, consumers access Rooted directly to discover products suited to their individual needs.\nWith consent, both channels feed consumer insights back into our engine, helping us continuously refine our recommendations.\nOne intelligence engine, two market applications, and a continuous learning loop."},
   {"title": "How Rooted works: our own products", "speaker": "Adief", "cue": "The second opportunity comes from what we learn through the platform.\nFor example, if consumers with sensitive scalps repeatedly report dissatisfaction with existing anti-hair-fall products, this signals a potential market gap.\nWe can validate that need and work with universities and formulation partners to develop a targeted solution.\nInstead of developing products and searching for customers, we identify customer needs before developing products."},
   {"title": "Go-to-market strategy", "speaker": "Adief", "cue": "Our 18-month roadmap is structured into four phases: Build, Pilot, Prove and Commercialise.\nWe begin by developing our intelligence engine and securing our first retail pilot partner.\nNext, we deploy the platform, onboard users and collect real consumer insights.\nWe then refine our recommendations, validate consumer demand and identify unmet product needs.\nFinally, we focus on commercial readiness, expanding retail partnerships and developing our first formulation prototype.\nOur goal is to prove technical feasibility, consumer demand and commercial viability."},
   {"title": "Roadmap", "speaker": "Adief", "cue": "By month 18, we aim to deliver a commercially ready platform, secure one retail pilot, collect 300–500 consumer profiles, validate one unmet product need and build a pipeline of two additional retail partners."},
   {"title": "Competitive landscape", "speaker": "Ming Ming", "cue": "Existing players such as Revieve, Haut.AI and Prose validate the personalisation opportunity.\nOur differentiation lies in our Malaysia-first haircare focus, evidence-linked recommendations and the intelligence loop connecting consumer outcomes to future product development.\nOver time, this specialised dataset can become our competitive advantage."},
-  {"title": "Funding ask", "speaker": "Ming Ming", "cue": "We are seeking RM150,000, with 70% allocated to technology and scientific development, and the remaining 30% to market validation and commercialisation.\nWith Cradle's support, we want to build the intelligence behind better haircare decisions and ultimately, better haircare products."},
+  {"title": "Funding ask", "speaker": "Ming Ming", "cue": "We are seeking RM150,000, with 70% allocated to technology and scientific development, and 30% to market validation and commercialisation.\nWith Cradle's support, we want to build the intelligence behind better haircare decisions and ultimately, better haircare products."},
 ].map((s, i) => ({ ...s, src: `/pitch/slides/slide-${String(i + 1).padStart(2, "0")}.jpg` }));
 let slideAt = -1; // -1: still in the film
 const deckEl = $("deck");

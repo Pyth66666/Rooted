@@ -24,7 +24,7 @@ function orbit(c, r, a0, a1, camY, lookY, n = 5) {
 const ALL_BEATS = [
   {
     n: 1, act: "The ordinary decision", title: "Let's go buy a shampoo.", seconds: 15, built: true,
-    cue: "Imagine walking into a pharmacy because you need a shampoo. Seems simple enough, right? Meet Aisha. She's looking for a shampoo that suits her hair concerns, sensitive scalp and budget.",
+    cue: "Meet Aisha. She struggles with hair fall and sensitive scalp,", speaker: "Ming Ming",
     // Across the street at dusk, then a slow dolly towards the entrance.
     camera: {
       duration: 14,
@@ -61,7 +61,7 @@ const ALL_BEATS = [
   {
     n: 4, act: "The information gap", title: "Too many choices.", seconds: 30, built: true,
     cutIn: true, // arrives through a quick fade from beat 1, now that the doors and aisle walk are gone
-    cue: "Once she reaches the aisle, she faces dozens of choices. Every bottle promises something. Anti-hair fall, clinically proven, biotin, keratin. But how does she know which one is actually right for her?",
+    cue: "…but with so many shampoos in the market, how does she know which one actually works?", speaker: "Ming Ming",
     // Straight onto the shampoo wall (the over-the-shoulder opener is cut), a slow lateral move, then a freeze.
     camera: {
       duration: 16,
@@ -74,21 +74,21 @@ const ALL_BEATS = [
   },
   {
     n: 5, act: "The information gap", title: "The problem behind the shelf.", seconds: 30, built: true,
-    cue: "This is more than a shopping problem. Consumers face real hair concerns while navigating a market filled with claims that can be difficult to evaluate.",
+    cue: "Although there are so many products in the market and still, 8 out of 10 malaysian women experience hair loss\nYet, 55.6% of commonly marketed hair-loss ingredients had no identified clinical trials.", speaker: "Ming Ming",
     // The camera has stopped where beat 4 froze. The wall loses its colour.
     camera: { duration: 1, still: true, pos: [[-0.92, 1.5, -21.95]], look: [[1.4, 1.25, -21.55]] },
     cues: [{ id: "stats", at: 0 }, { id: "stat-1", at: 0.5 }, { id: "stat-2", at: 1.6 }, { id: "stats-note", at: 1.6 }], // both figures up within ~1 s of the click
   },
   {
     n: 6, act: "The information gap", title: "Trial and error.", seconds: 25, built: true,
-    cue: "Consumers often rely on packaging, reviews, recommendations or marketing claims. But these signals alone don't tell them whether a product suits their individual needs.",
+    cue: "Like many of us, she relies on attractive packaging, online reviews or claims of being clinically proven.\nHaircare shouldn't be guesswork.", speaker: "Ming Ming",
     // A slow orbit around three bottles that have left the shelf.
     camera: { duration: 24, ...orbit([0.3, 1.47, -21.75], 1.32, 196, 232, 1.52, 1.43) },
     headline: { text: "Choosing shampoo shouldn't be guesswork.", delay: 13.6, scrim: true }, // just after the third bottle fades
   },
   {
     n: 7, act: "The intelligence layer", title: "Discover ROOTED.", seconds: 20, built: true,
-    cue: "This is where ROOTED comes in. We bring personalised discovery and ingredient intelligence directly into the shopping experience.",
+    cue: "That's where Rooted comes in — personalizing haircare discovery through AI and ingredient intelligence.", speaker: "Ming Ming",
     // Back on the shop floor: the lights return, the ROOTED sign lights up, the camera pushes in,
     // then the page folds away into the ivory digital space.
     camera: {
@@ -102,17 +102,17 @@ const ALL_BEATS = [
   },
   {
     n: 8, act: "The intelligence layer", title: "Understanding the consumer.", seconds: 25, built: true,
-    cue: "Consumers build a profile based on their concerns, scalp, hair type, lifestyle and budget. ROOTED uses this context to make product discovery more relevant.",
+    cue: "Aisha simply enters her hair concerns, lifestyle and budget.", speaker: "Ming Ming",
     camera: {
       duration: 6,
       pos: [st(0, 1.52, 3.5), st(0.1, 1.44, 1.9), st(0.08, 1.38, 1.18)],
       look: [st(0, 1.45, 0), st(-0.04, 1.38, 0), st(-0.06, 1.36, 0)],
     },
-    cues: [{ id: "profile-caption", at: 2.4 }],
+    cues: [{ id: "profile-caption", at: 6.3 }], // with the first selection, once the camera has arrived
   },
   {
     n: 9, act: "The intelligence layer", title: "Decoding the ingredients.", seconds: 35, built: true,
-    cue: "ROOTED makes ingredient information easier to understand. We explain ingredient functions and communicate the available evidence without confusing marketing claims with scientific conclusions.",
+    cue: "Rooted analyses ingredients, explains the science…", speaker: "Ming Ming",
     // From the phone into a macro view of a bottle; its ingredient list comes apart line by line.
     camera: {
       duration: 8,
@@ -123,7 +123,7 @@ const ALL_BEATS = [
   },
   {
     n: 10, act: "The better decision", title: "Personalised discovery.", seconds: 25, built: true,
-    cue: "Instead of facing an overwhelming shelf, Aisha gets a more focused shortlist based on her profile, budget and ingredient information.",
+    cue: "…and recommends suitable products.", speaker: "Ming Ming",
     // The ivory clears into the pharmacy; the camera dollies to the wall; all but three bottles dim.
     // The first 1.2 s fill the studio with ivory, so the switch back to the shop is invisible.
     camera: {
@@ -138,7 +138,7 @@ const ALL_BEATS = [
   },
   {
     n: 11, act: "Beyond the bottle", title: "The retailer intelligence.", seconds: 30, built: true,
-    cue: "But the value doesn't stop with consumers. Retailers can gain a better understanding of what their customers are looking for. Our early-access prototype has received 15 submissions so far. These are early signals, not proof of market demand.",
+    cue: "With 33% of our initial respondents reporting hair loss as a concern, we see an opportunity to serve both B2B and B2C markets — empowering consumers, providing actionable insights to retailers, and developing our own science-backed haircare solutions.", speaker: "Ming Ming",
     // A long pull back down the aisle; the pharmacy dissolves into ivory and the dashboard arrives.
     camera: {
       duration: 9,
@@ -309,11 +309,13 @@ export function signAt(beat, t) {
 }
 
 // ---- The studio ---------------------------------------------------------------------------
-export const PICK_TIMES = [3.0, 4.25, 5.5, 6.75, 8.0, 9.25]; // Aisha's six selections in beat 8
+// Aisha's six selections in beat 8, each on its own click, after the camera reaches the phone (6.0).
+export const PICK_TIMES = [6.4, 7.6, 8.8, 10.0, 11.2, 12.4];
+export const READY_AT = 13.6; // "See my matches" turns green
 export function phoneAt(beat, t) {
   if (beat === 8) {
     const u = smooth(t / 1.8);
-    return { visible: true, rise: u, count: PICK_TIMES.filter((x) => t >= x).length, ready: t >= 10.2, t };
+    return { visible: true, rise: u, count: PICK_TIMES.filter((x) => t >= x).length, ready: t >= READY_AT, t };
   }
   if (beat === 9) return { visible: t < 5, rise: 1, count: PICK_TIMES.length, ready: true, t: t + 25 };
   if (beat === 7) return { visible: false, rise: 0, count: 0, ready: false, t };
